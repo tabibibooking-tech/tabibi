@@ -4,40 +4,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>طبيبي TABIBI - احجز دكتورك</title>
+<title>طبيبي TABIBI</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
-body { background:#F5F5F0; color:#222; }
-header { background:#0B3D2E; color:white; text-align:center; padding:25px 15px 20px; }
-header img { height:80px; border-radius:14px; background:white; padding:5px; }
-header p { margin-top:12px; font-size:17px; opacity:0.95; }
-.search-box { background:white; max-width:600px; margin:-10px auto 20px; padding:15px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.1); display:flex; gap:10px; }
-.search-box input { flex:1; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:16px; outline:none; }
-.search-box button { background:#D4AF37; border:none; padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px; }
-.container { max-width:700px; margin:auto; padding:0 15px 40px; }
-.card { background:white; border-radius:16px; padding:16px; margin-bottom:15px; display:flex; gap:15px; align-items:center; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
-.card img { width:70px; height:70px; border-radius:50%; object-fit:cover; }
-.card h3 { font-size:18px; margin-bottom:4px; }
-.card span { color:#0B3D2E; font-size:14px; font-weight:bold; }
-.card p { font-size:14px; color:#666; margin-top:4px; }
-.btn { background:#0B3D2E; color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:8px; }
-footer { text-align:center; padding:20px; color:#888; font-size:14px; }
+body { background:#F2F2ED; }
+header { background:#0B3D2E; text-align:center; padding:20px 15px 30px; }
+.logo-box { background:white; display:inline-block; padding:10px 22px; border-radius:18px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
+.logo-box img { width:220px; max-width:85vw; height:auto; display:block; }
+header p { color:white; margin-top:14px; font-size:16px; font-weight:600; }
+.search-box { background:white; max-width:650px; margin:-18px auto 18px; padding:12px; border-radius:14px; box-shadow:0 5px 20px rgba(0,0,0,0.1); display:flex; gap:8px; position:relative; z-index:2; }
+.search-box input { flex:1; padding:13px; border:1px solid #ddd; border-radius:10px; font-size:15px; outline:none; }
+.search-box button { background:#D4AF37; border:none; padding:0 22px; border-radius:10px; font-weight:bold; cursor:pointer; }
+.cats { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 15px 15px; }
+.cats span { background:white; padding:8px 14px; border-radius:20px; font-size:14px; border:1px solid #eee; }
+.container { max-width:650px; margin:auto; padding:0 15px 30px; }
+.card { background:white; border-radius:16px; padding:16px; margin-bottom:14px; display:flex; gap:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
+.card img { width:75px; height:75px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+.card h3 { font-size:18px; }
+.stars { color:#D4AF37; font-size:14px; margin:4px 0; font-weight:bold; }
+.card p { font-size:14px; color:#666; line-height:1.5; }
+.btn { background:#0B3D2E; color:white; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:10px; font-size:15px; }
+footer { text-align:center; padding:20px; color:#999; font-size:13px; }
 </style>
 </head>
 <body>
 
 <header>
-<img src="logo.png" alt="طبيبي TABIBI">
+<div class="logo-box"><img src="logo.png" alt="طبيبي"></div>
 <p>احجز دكتورك في مصر في 20 ثانية - مجاناً 100%</p>
 </header>
 
 <div class="search-box">
-<input type="text" placeholder="دور على دكتور، تخصص، مستشفى...">
+<input type="text" placeholder="دور على دكتور، تخصص...">
 <button>ابحث</button>
+</div>
+
+<div class="cats">
+<span>❤️ قلب</span><span>🦷 أسنان</span><span>✨ جلدية</span><span>🦴 عظام</span><span>👁️ عيون</span>
 </div>
 
 <div class="container">
 <div class="card">
-<img src="https://i.pravatar.cc/150?img=12" alt="دكتور">
-<div>
-<h3>د. أحمد مح
+<img src="https://i.pravatar.cc/150?img=12">
+<div style="flex:1">
+<h3>د. أحمد محمود</h3>
+<div class="stars">⭐ 4.9 • 120 تقييم</div>
+<p>استشاري قلب وأوعية دموية<br>خبرة 15 سنة • الكشف 300 ج</p>
+<button class="btn">احجز الآن مجاناً</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://i.pravatar.cc/150?img=32">
+<div style="flex:1">
+<h3>د. سارة عبد الله</h3>
+<div class="stars">⭐ 4.8 • 98 تقييم</div>
+<p>أخصائية جلدية وتجميل<br>خبرة 10 سنوات • الكشف 250 ج</p>
+<button class="btn">احجز الآن مجاناً</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://i.pravatar.cc/150?img=53">
+<div style="flex:1">
+<h3>د. محمد علي</h3>
+<div class="stars">⭐ 4.9 • 150 تقييم</div>
+<p>استشاري عظام ومفاصل<br>خبرة 12 سنة • الكشف 350 ج</p>
+<button class="btn">احجز الآن مجاناً</button>
+</div>
+</div>
+</div>
+
+<footer>© 2026 طبيبي TABIBI</footer>
+</body>
+</html>
