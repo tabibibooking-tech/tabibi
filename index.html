@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طبيبي TABIBI | احجز دكتورك في مصر مجاناً</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma} body{margin:0;background:#f6f9f7;color:#0B3D2E}
+header{background:#0B3D2E;color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:32px} header h1 span{color:#D4AF37}
+header p{color:#d8e8df;margin:8px 0 0}
+.hero{padding:20px 16px;text-align:center}
+.search{background:#fff;max-width:700px;margin:0 auto;padding:16px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.search input,.search select{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.btn{background:#0B3D2E;color:#fff;border:0;padding:14px;width:100%;border-radius:10px;font-size:18px;font-weight:700;cursor:pointer}
+.btn-gold{background:#D4AF37;color:#0B3D2E}
+.grid{max-width:900px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;padding:16px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.card h3{margin:0 0 6px}.card p{margin:4px 0;color:#555}
+.price{color:#0B3D2E;font-weight:800}
+footer{background:#0B3D2E;color:#fff;text-align:center;padding:20px;margin-top:20px}
+footer a{color:#D4AF37}
+</style>
+</head>
+<body>
+<header><h1>طبيبي <span>TABIBI</span></h1><p>احجز دكتورك في مصر في 20 ثانية - مجاناً 100%</p></header>
+<div class="hero"><div class="search">
+<h2>ابحث عن دكتور</h2>
+<input id="q" placeholder="مثال: أسنان، جلدية، أطفال...">
+<select id="area"><option value="">كل المناطق</option><option>الخصوص</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option></select>
+<button class="btn" onclick="search()">ابحث الآن</button>
+<p id="res" style="color:#0B3D2E;font-weight:700"></p>
+</div></div>
+<div class="grid" id="doctors"></div>
+<div style="max-width:700px;margin:20px auto;padding:0 16px">
+<div class="card"><h2>احجز الآن</h2>
+<input id="name" placeholder="اسمك بالكامل" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px">
+<input id="phone" placeholder="رقم الواتساب" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px">
+<select id="doc" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px"></select>
+<button class="btn btn-gold" onclick="book()">احجز مجاناً عبر واتساب</button>
+<p style="font-size:13px;color:#666;text-align:center">بالضغط على احجز، سيتم فتح واتساب لتأكيد حجزك - مجاناً</p>
+</div>
+<div class="card"><h2>للدكاترة والعيادات</h2><p>سجل عيادتك مجاناً، وخد صفحة باسمك على جوجل.</p><p>📧 tabibibooking@gmail.com</p><a href="mailto:tabibibooking@gmail.com"><button class="btn">سجل عيادتك مجاناً</button></a></div>
+</div>
+<footer><b>طبيبي TABIBI Booking</b><br>مصر - الخصوص | القاهرة | الجيزة | الإسكندرية<br><a href="mailto:tabibibooking@gmail.com">tabibibooking@gmail.com</a></footer>
+<script>
+const docs=[
+{name:"د. أحمد محمود",spec:"أسنان",area:"الخصوص",price:"200 ج",rate:"4.9"},
+{name:"د. سارة علي",spec:"جلدية",area:"القاهرة",price:"250 ج",rate:"4.8"},
+{name:"د. محمد حسن",spec:"أطفال",area:"الجيزة",price:"180 ج",rate:"4.9"},
+{name:"د. منى كريم",spec:"باطنة",area:"الإسكندرية",price:"220 ج",rate:"4.7"},
+{name:"د. خالد إبراهيم",spec:"عظام",area:"القليوبية",price:"230 ج",rate:"4.8"},
+{name:"د. نور الهدى",spec:"نساء وتوليد",area:"القاهرة",price:"300 ج",rate:"5.0"},
+];
+function render(list){
+document.getElementById('doctors').innerHTML=list.map(d=>`<div class="card"><h3>${d.name}</h3><p>🩺 ${d.spec} - 📍 ${d.area}</p><p>⭐ ${d.rate} | <span class="price">${d.price} كشف</span></p><button class="btn" onclick="selectDoc('${d.name}')">احجز مع ${d.name}</button></div>`).join('');
+document.getElementById('doc').innerHTML=list.map(d=>`<option>${d.name} - ${d.spec} - ${d.area}</option>`).join('');
+}
+function search(){let q=document.getElementById('q').value;let a=document.getElementById('area').value;let f=docs.filter(d=>(!q||d.spec.includes(q)||d.name.includes(q))&&(!a||d.area==a));render(f);document.getElementById('res').innerText=f.length?`لقينا ${f.length} دكتور ليك ✅`:'مفيش نتيجة، جرب تخصص تاني';}
+function selectDoc(n){document.getElementById('doc').value=document.querySelector('#doc option');window.scrollTo({top:600,behavior:'smooth'});alert('اختارت '+n+' - كمل بياناتك تحت واحجز');}
+function book(){let n=document.getElementById('name').value;let p=document.getElementById('phone').value;let d=document.getElementById('doc').value;if(!n||!p){alert('اكتب اسمك ورقمك الأول');return;}let msg=`أهلاً طبيبي، أنا ${n}، عايز أحجز: ${d}، رقمي: ${p}`;window.open('https://wa.me/201000000000?text='+encodeURIComponent(msg));}
+render(docs);
+</script>
+</body>
+</html>
