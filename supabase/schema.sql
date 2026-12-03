@@ -440,6 +440,42 @@ insert into public.specialties (name) values
   ('باطنة')
 on conflict (name) do nothing;
 
+-- Subscription lifecycle reconciliation. Schedule this function with pg_cron
+-- (or a trusted scheduler) so expired trials/paid terms enter the 7-day grace
+-- period and bookings stop automatically after the grace window.
+create or replace function public.reconcile_subscription_lifecycle()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  update public.subscriptions
+  set status = 'past_due',
+      paid_through = coalesce(paid_through, trial_ends_at),
+      grace_ends_at = coalesce(grace_ends_at, coalesce(paid_through, trial_ends_at) + interval '7 days')
+  where status = 'trialing'
+    and trial_ends_at is not null
+    and trial_ends_at < now();
+
+  update public.subscriptions
+  set status = 'past_due',
+      grace_ends_at = paid_through + interval '7 days'
+  where status = 'active'
+    and paid_through is not null
+    and paid_through < now();
+
+  update public.subscriptions
+  set status = 'expired'
+  where status = 'past_due'
+    and grace_ends_at is not null
+    and grace_ends_at < now();
+end;
+$;
+
+revoke all on function public.reconcile_subscription_lifecycle() from public, anon, authenticated;
+grant execute on function public.reconcile_subscription_lifecycle() to service_role;
+
 commit;
 
 -- IMPORTANT IMPLEMENTATION NOTES
