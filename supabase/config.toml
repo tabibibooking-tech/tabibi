@@ -1,0 +1,7 @@
+project_id = "tabibi"
+
+[functions.admin-actions]
+verify_jwt = true
+
+[functions.doctor-appointments]
+verify_jwt = true
