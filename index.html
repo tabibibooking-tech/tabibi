@@ -1,80 +1,96 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>طبيبي TABIBI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082f27"><meta name="description" content="TABIBI طبيبي — الوصول إلى الطبيب المناسب بخطوات أوضح وأسهل.">
+<title>TABIBI | طبيبي — طبيبك أقرب إليك</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
-body { background:#F2F2ED; }
-header { background:#0B3D2E; text-align:center; padding:20px 15px 30px; }
-.logo-box { background:white; display:inline-block; padding:10px 22px; border-radius:18px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
-.logo-box img { width:220px; max-width:85vw; height:auto; display:block; }
-header p { color:white; margin-top:14px; font-size:16px; font-weight:600; }
-.search-box { background:white; max-width:650px; margin:-18px auto 18px; padding:12px; border-radius:14px; box-shadow:0 5px 20px rgba(0,0,0,0.1); display:flex; gap:8px; position:relative; z-index:2; }
-.search-box input { flex:1; padding:13px; border:1px solid #ddd; border-radius:10px; font-size:15px; outline:none; }
-.search-box button { background:#D4AF37; border:none; padding:0 22px; border-radius:10px; font-weight:bold; cursor:pointer; }
-.cats { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 15px 15px; }
-.cats span { background:white; padding:8px 14px; border-radius:20px; font-size:14px; border:1px solid #eee; }
-.container { max-width:650px; margin:auto; padding:0 15px 30px; }
-.card { background:white; border-radius:16px; padding:16px; margin-bottom:14px; display:flex; gap:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
-.card img { width:75px; height:75px; border-radius:50%; object-fit:cover; flex-shrink:0; }
-.card h3 { font-size:18px; }
-.stars { color:#D4AF37; font-size:14px; margin:4px 0; font-weight:bold; }
-.card p { font-size:14px; color:#666; line-height:1.5; }
-.btn { background:#0B3D2E; color:white; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:10px; font-size:15px; }
-footer { text-align:center; padding:20px; color:#999; font-size:13px; }
+:root{--green:#082f27;--green2:#104b3d;--gold:#c8a64b;--gold2:#e3ca7d;--cream:#f7f5ef;--ink:#17251f;--muted:#6d7972;--line:#e8e5dc;--white:#fff;--shadow:0 18px 50px #092f2712}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.topbar{background:#06251f;color:#e9e5d8;font-size:13px;padding:8px 0}.topbar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:linear-gradient(125deg,#082f27,#104b3d);color:white;position:relative;overflow:hidden}header:after{content:"";position:absolute;width:500px;height:500px;border:1px solid #c8a64b30;border-radius:50%;left:-160px;top:-270px;box-shadow:0 0 0 45px #c8a64b0c,0 0 0 95px #c8a64b08}
+nav{height:86px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border:1px solid var(--gold);border-radius:15px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:23px}.brand-name{font-size:25px;font-weight:850;letter-spacing:1px}.brand-name small{display:block;font-size:12px;letter-spacing:0;color:#d8d6ca;font-weight:500;margin-top:-5px}.navlinks{display:flex;align-items:center;gap:28px;color:#e6e9e4;font-size:14px}.navlinks a:hover{color:var(--gold2)}.nav-actions{display:flex;gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:12px 20px;font-weight:750;cursor:pointer;transition:.2s}.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#14251d;box-shadow:0 8px 22px #c8a64b2b}.btn-outline{border:1px solid #ffffff60;color:white;background:#ffffff0b}.btn-green{background:var(--green);color:white}.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.hero{padding:68px 0 100px;position:relative;z-index:1}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:55px}.eyebrow{color:var(--gold2);font-weight:800;font-size:13px;letter-spacing:.5px}.hero h1{font-size:clamp(35px,5vw,58px);line-height:1.25;margin:14px 0 18px;max-width:700px}.hero h1 span{color:var(--gold2)}.hero p{color:#e0e8e2;font-size:18px;max-width:620px;margin:0 0 28px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}.hero-note{font-size:12px!important;color:#c4d1c9!important;margin-top:15px!important}.hero-art{min-height:330px;border:1px solid #c8a64b65;border-radius:28px;background:linear-gradient(145deg,#ffffff12,#ffffff04);display:grid;place-items:center;position:relative;padding:25px}.hero-emblem{width:220px;height:220px;border:1px solid #d6bd6b;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 18px #c8a64b0c,0 0 0 38px #c8a64b08;color:var(--gold2);font-size:84px}.floating{position:absolute;background:#fff;color:var(--green);padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);font-size:13px;font-weight:750}.float-a{top:35px;right:10px}.float-b{bottom:35px;left:8px}
+.search-panel{margin-top:-42px;position:relative;z-index:3}.search-inner{background:white;border-radius:20px;padding:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;outline:none;color:var(--ink);min-width:0}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c8a64b20}
+section{padding:76px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}.section-head h2{font-size:32px;color:var(--green);margin:4px 0}.section-head p{color:var(--muted);margin:0}.kicker{color:#9b7b29;font-size:12px;font-weight:850}.specialties{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.specialty{background:white;border:1px solid var(--line);border-radius:17px;padding:22px 12px;text-align:center;transition:.2s;cursor:pointer}.specialty:hover{transform:translateY(-4px);border-color:var(--gold)}.specialty .ico{font-size:29px}.specialty strong{display:block;color:var(--green);margin-top:8px}.specialty small{color:var(--muted)}
+.notice{border:1px dashed #c8a64b;background:#fffdf7;padding:28px;border-radius:18px;color:#65562f}.notice strong{color:var(--green);display:block;font-size:18px;margin-bottom:5px}.notice p{margin:0;color:#746c57}
+.how{background:#fff}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.step{border:1px solid var(--line);border-radius:18px;padding:24px;background:#fff}.step b{width:38px;height:38px;display:grid;place-items:center;background:#f4edd9;color:#85681e;border-radius:12px}.step h3{color:var(--green);margin:15px 0 5px}.step p{margin:0;color:var(--muted);font-size:14px}
+.doctor-cta{background:linear-gradient(120deg,#082f27,#104b3d);color:white;border-radius:26px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:25px}.doctor-cta h2{font-size:30px;margin:0 0 8px}.doctor-cta p{color:#d7e2dc;margin:0;max-width:650px}
+.content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.content-card{background:white;border:1px solid var(--line);border-radius:17px;padding:22px}.content-card .tag{color:#997822;font-size:12px;font-weight:800}.content-card h3{color:var(--green);margin:10px 0}.content-card p{color:var(--muted);font-size:14px;margin:0}
+footer{background:#06251f;color:#d4ded8;padding:38px 0 20px}.footgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}.footgrid p,.footgrid a{color:#aebeb5;font-size:13px}.footgrid h4{color:var(--gold2);margin:0 0 10px}.copyright{border-top:1px solid #ffffff20;margin-top:28px;padding-top:17px;color:#91a39a;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#061c18b8;z-index:20;padding:20px;overflow:auto}.modal.open{display:grid;place-items:center}.modal-box{background:white;width:min(650px,100%);border-radius:20px;padding:25px;position:relative}.modal-box h2{color:var(--green);margin:0 0 5px}.modal-box>p{color:var(--muted);margin:0 0 20px;font-size:14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.formgrid .full{grid-column:1/-1}.close{position:absolute;left:18px;top:15px;border:0;background:#f1f0eb;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:20px}.form-note{font-size:12px;color:#8a6c23;background:#fff9e9;padding:12px;border-radius:10px;margin:14px 0}.toast{display:none;position:fixed;bottom:20px;right:20px;left:20px;margin:auto;max-width:480px;background:#082f27;color:white;padding:15px 18px;border-radius:13px;z-index:30;text-align:center;box-shadow:var(--shadow)}.toast.show{display:block}
+@media(max-width:850px){.navlinks{display:none}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:250px}.search-inner{grid-template-columns:1fr 1fr}.search-inner .btn{grid-column:1/-1}.specialties{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.wrap{width:min(100% - 28px,1160px)}nav{height:72px}.brand-name{font-size:21px}.nav-actions .btn-outline{display:none}.hero{padding:45px 0 80px}.hero p{font-size:16px}.hero-art{min-height:220px}.hero-emblem{width:150px;height:150px;font-size:60px}.search-inner{grid-template-columns:1fr}.search-inner .btn{grid-column:auto}.section-head{display:block}.section-head h2{font-size:26px}.specialties{grid-template-columns:repeat(2,1fr)}.steps,.content-grid,.footgrid{grid-template-columns:1fr}.doctor-cta{display:block;padding:27px}.doctor-cta .btn{margin-top:18px}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}section{padding:55px 0}}
 </style>
 </head>
 <body>
-
+<div class="topbar"><div class="wrap"><span>منصة TABIBI — طبيبك أقرب إليك</span><span>نسعى لتجربة أوضح وأكثر سهولة للوصول للرعاية الطبية</span></div></div>
 <header>
-<div class="logo-box"><img src="logo.png" alt="طبيبي"></div>
-<p>احجز دكتورك في مصر في 20 ثانية - مجاناً 100%</p>
+ <div class="wrap">
+  <nav>
+   <a class="brand" href="#"><span class="brand-mark">ط</span><span class="brand-name">TABIBI<small>طبيبي • طبيبك أقرب إليك</small></span></a>
+   <div class="navlinks"><a href="#specialties">التخصصات</a><a href="#how">كيف تعمل المنصة</a><a href="#health">معلومات صحية</a><a href="#doctors">للأطباء</a></div>
+   <div class="nav-actions"><a class="btn btn-outline" href="#how">كيف تعمل؟</a><button class="btn btn-gold" onclick="openDoctor()">سجّل كطبيب</button></div>
+  </nav>
+  <div class="hero">
+   <div class="hero-grid">
+    <div><div class="eyebrow">رعاية صحية تبدأ بخطوة أوضح</div><h1>اختيار الطبيب المناسب<br><span>أصبح أسهل.</span></h1><p>اكتشف التخصصات والعيادات، وابحث بطريقة منظمة تساعدك على الوصول إلى بيانات الطبيب المناسبة لك — دون مبالغة أو وعود غير واقعية.</p><div class="hero-buttons"><a class="btn btn-gold" href="#search">ابحث عن طبيب</a><button class="btn btn-outline" onclick="openDoctor()">انضم كطبيب</button></div><p class="hero-note">لا نعرض ملفات أطباء أو تقييمات غير موثقة. ستظهر النتائج بعد اعتماد البيانات وربط قاعدة المنصة.</p></div>
+    <div class="hero-art"><div class="hero-emblem">✚</div><div class="floating float-a">خصوصية ووضوح</div><div class="floating float-b">الأخضر الداكن • الذهبي</div></div>
+   </div>
+  </div>
+ </div>
 </header>
-
-<div class="search-box">
-<input type="text" placeholder="دور على دكتور، تخصص...">
-<button>ابحث</button>
-</div>
-
-<div class="cats">
-<span>❤️ قلب</span><span>🦷 أسنان</span><span>✨ جلدية</span><span>🦴 عظام</span><span>👁️ عيون</span>
-</div>
-
-<div class="container">
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=12">
-<div style="flex:1">
-<h3>د. أحمد محمود</h3>
-<div class="stars">⭐ 4.9 • 120 تقييم</div>
-<p>استشاري قلب وأوعية دموية<br>خبرة 15 سنة • الكشف 300 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
-
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=32">
-<div style="flex:1">
-<h3>د. سارة عبد الله</h3>
-<div class="stars">⭐ 4.8 • 98 تقييم</div>
-<p>أخصائية جلدية وتجميل<br>خبرة 10 سنوات • الكشف 250 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
-
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=53">
-<div style="flex:1">
-<h3>د. محمد علي</h3>
-<div class="stars">⭐ 4.9 • 150 تقييم</div>
-<p>استشاري عظام ومفاصل<br>خبرة 12 سنة • الكشف 350 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
-</div>
-
-<footer>© 2026 طبيبي TABIBI</footer>
-</body>
-</html>
+<div class="wrap search-panel" id="search"><div class="search-inner">
+ <div class="field"><label for="q">اسم الطبيب أو التخصص</label><input id="q" placeholder="مثال: قلب، أسنان، جلدية"></div>
+ <div class="field"><label for="spec">التخصص</label><select id="spec"><option value="">كل التخصصات</option><option>قلب وأوعية دموية</option><option>أسنان</option><option>جلدية</option><option>عظام</option><option>عيون</option><option>أطفال</option><option>نساء وتوليد</option><option>باطنة</option></select></div>
+ <div class="field"><label for="city">المحافظة / المنطقة</label><input id="city" placeholder="مثال: مدينة نصر، القاهرة"></div>
+ <button class="btn btn-green" onclick="searchDoctors()">ابحث الآن</button>
+</div></div>
+<main>
+<section id="specialties"><div class="wrap"><div class="section-head"><div><div class="kicker">اكتشف حسب احتياجك</div><h2>التخصصات الطبية</h2><p>اختر التخصص للبدء في البحث.</p></div></div><div class="specialties">
+ <button class="specialty" onclick="chooseSpec('قلب وأوعية دموية')"><span class="ico">♡</span><strong>القلب</strong><small>قلب وأوعية دموية</small></button>
+ <button class="specialty" onclick="chooseSpec('أسنان')"><span class="ico">✧</span><strong>الأسنان</strong><small>طب وجراحة الفم</small></button>
+ <button class="specialty" onclick="chooseSpec('جلدية')"><span class="ico">✦</span><strong>الجلدية</strong><small>جلدية وتجميل</small></button>
+ <button class="specialty" onclick="chooseSpec('عظام')"><span class="ico">⌁</span><strong>العظام</strong><small>عظام ومفاصل</small></button>
+ <button class="specialty" onclick="chooseSpec('عيون')"><span class="ico">◉</span><strong>العيون</strong><small>طب وجراحة العيون</small></button>
+</div></div></section>
+<section style="padding-top:0"><div class="wrap"><div class="notice" id="results"><strong>دليل الأطباء قيد التجهيز والتحقق</strong><p>لم نضف أسماء أو صورًا أو تقييمات تجريبية. ستظهر هنا ملفات الأطباء بعد استكمال التسجيل ومراجعة البيانات المهنية واعتمادها.</p></div></div></section>
+<section class="how" id="how"><div class="wrap"><div class="section-head"><div><div class="kicker">خطوات بسيطة</div><h2>كيف تعمل TABIBI؟</h2><p>نهدف إلى جعل رحلة البحث والحجز أكثر تنظيمًا ووضوحًا.</p></div></div><div class="steps">
+ <article class="step"><b>01</b><h3>ابحث</h3><p>حدد التخصص والمنطقة أو اكتب اسم الطبيب الذي تبحث عنه.</p></article>
+ <article class="step"><b>02</b><h3>راجع البيانات</h3><p>اطّلع على الملف المهني ومعلومات العيادة والخدمات بعد اعتمادها.</p></article>
+ <article class="step"><b>03</b><h3>اطلب موعدًا</h3><p>اختر الموعد المتاح وأرسل طلب الحجز وفق آلية الحجز المفعّلة على المنصة.</p></article>
+</div></div></section>
+<section id="doctors"><div class="wrap"><div class="doctor-cta"><div><div class="eyebrow">للأطباء والعيادات</div><h2>اجعل وصول المرضى إليك أكثر سهولة</h2><p>أنشئ طلب انضمام لملفك المهني، وبعد مراجعة البيانات واعتماد الحساب يمكنك إعداد ملف العيادة والمواعيد واستقبال طلبات الحجز وفق شروط المنصة.</p></div><button class="btn btn-gold" onclick="openDoctor()">ابدأ تسجيل الطبيب</button></div></div></section>
+<section id="health"><div class="wrap"><div class="section-head"><div><div class="kicker">معرفة صحية موثوقة</div><h2>معلومات طبية مبسطة</h2><p>محتوى توعوي عام، لا يُغني عن استشارة الطبيب أو التقييم الطبي الفردي.</p></div></div><div class="content-grid">
+ <article class="content-card"><span class="tag">وعي صحي</span><h3>متى تقيس ضغط الدم؟</h3><p>القياس المنتظم بالطريقة الصحيحة يساعد على متابعة القراءات. اجلس بهدوء خمس دقائق واستخدم كُفّة مناسبة، وناقش القراءات المتكررة غير الطبيعية مع مختص.</p></article>
+ <article class="content-card"><span class="tag">وقاية</span><h3>لا تهمل صحة الفم</h3><p>تنظيف الأسنان مرتين يوميًا بمعجون يحتوي على الفلورايد، وتنظيف ما بين الأسنان، وزيارات طبيب الأسنان الدورية من أساسيات العناية.</p></article>
+ <article class="content-card"><span class="tag">معلومة مهمة</span><h3>الأعراض الطارئة</h3><p>ألم الصدر الشديد أو صعوبة التنفس المفاجئة أو علامات السكتة الدماغية تستدعي طلب الإسعاف أو التوجه للطوارئ فورًا.</p></article>
+</div></div></section>
+</main>
+<footer><div class="wrap"><div class="footgrid">
+ <div><div class="brand"><span class="brand-mark">ط</span><span class="brand-name">TABIBI<small>طبيبي • طبيبك أقرب إليك</small></span></div><p>منصة تهدف إلى تسهيل الوصول إلى بيانات الأطباء والعيادات وتنظيم تجربة البحث والحجز.</p></div>
+ <div><h4>روابط سريعة</h4><p><a href="#specialties">التخصصات</a></p><p><a href="#how">كيف تعمل المنصة</a></p><p><a href="#doctors">تسجيل الأطباء</a></p></div>
+ <div><h4>تنويه</h4><p>المحتوى المنشور للتوعية العامة ولا يمثل تشخيصًا أو وصفة علاجية. في الحالات الطارئة اطلب المساعدة الطبية العاجلة.</p></div>
+</div><div class="copyright">© 2026 TABIBI — جميع الحقوق محفوظة. لا تُعرض بيانات طبية شخصية في هذا الموقع.</div></div></footer>
+<div class="modal" id="doctorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><button class="close" onclick="closeDoctor()" aria-label="إغلاق">×</button><h2 id="modalTitle">طلب انضمام طبيب</h2><p>املأ بيانات التواصل والمعلومات المهنية الأساسية. لن يتم نشر الملف قبل المراجعة والاعتماد.</p>
+<form id="doctorForm" onsubmit="submitDoctor(event)"><div class="formgrid">
+ <div class="field"><label>الاسم بالكامل *</label><input required name="name" autocomplete="name"></div>
+ <div class="field"><label>البريد الإلكتروني *</label><input required type="email" name="email" autocomplete="email"></div>
+ <div class="field"><label>رقم الهاتف *</label><input required type="tel" name="phone" autocomplete="tel"></div>
+ <div class="field"><label>التخصص *</label><select required name="specialty"><option value="">اختر التخصص</option><option>قلب وأوعية دموية</option><option>أسنان</option><option>جلدية</option><option>عظام</option><option>عيون</option><option>أطفال</option><option>نساء وتوليد</option><option>باطنة</option><option>تخصص آخر</option></select></div>
+ <div class="field"><label>المحافظة *</label><input required name="governorate"></div>
+ <div class="field"><label>اسم العيادة (اختياري)</label><input name="clinic"></div>
+ <div class="field full"><label>نبذة مهنية (اختياري)</label><textarea name="bio" rows="3" placeholder="المؤهل والخبرة والخدمات..."></textarea></div>
+</div><div class="form-note">تنبيه: هذا نموذج واجهة أولية فقط؛ لم يتم ربطه بعد بخادم آمن، لذلك لن تُرسل البيانات أو تُحفظ. لا تدخل بيانات حساسة أو مستندات شخصية الآن.</div><button class="btn btn-green" type="submit" style="width:100%">مراجعة طلب الانضمام</button></form>
+</div></div><div class="toast" id="toast" role="status"></div>
+<script>
+function openDoctor(){document.getElementById('doctorModal').classList.add('open');document.body.style.overflow='hidden'}
+function closeDoctor(){document.getElementById('doctorModal').classList.remove('open');document.body.style.overflow=''}
+function notify(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4200)}
+function chooseSpec(s){document.getElementById('spec').value=s;document.getElementById('search').scrollIntoView({behavior:'smooth'})}
+function searchDoctors(){const q=document.getElementById('q').value.trim(),s=document.getElementById('spec').value,c=document.getElementById('city').value.trim();document.getElementById('results').innerHTML='<strong>لم نعثر على ملفات أطباء منشورة بعد</strong><p>بحثك: '+[q,s,c].filter(Boolean).map(escapeHtml).join(' • ')+' — دليل الأطباء سيعرض الملفات بعد اعتمادها وربط قاعدة البيانات. لا توجد نتائج تجريبية.</p>';document.getElementById('results').scrollIntoView({behavior:'smooth',block:'center'})}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function submitDoctor(e){e.preventDefault();notify('هذه نسخة الواجهة الأولية. لم يتم إرسال الطلب لأن الربط الآمن بقاعدة البيانات لم يُفعّل بعد.');}
+document.getElementById('doctorModal').addEventListener('click',e=>{if(e.target.id==='doctorModal')closeDoctor()});
+</script>
+</body></html>
