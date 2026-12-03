@@ -20,7 +20,22 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
--- Role is initialized as patient. Never allow users to update their own role.
+-- Role is initialized as patient. Block role changes from end-user sessions.
+create or replace function public.prevent_profile_role_change()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if auth.uid() is not null and new.role is distinct from old.role then
+    raise exception 'Profile role cannot be changed by the account owner';
+  end if;
+  return new;
+end;
+$;
+
+create trigger prevent_profile_role_change
+before update on public.profiles
+for each row execute function public.prevent_profile_role_change();
+
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -151,7 +166,7 @@ create policy "profiles read own" on public.profiles
 for select to authenticated using (id = auth.uid());
 create policy "profiles update own contact" on public.profiles
 for update to authenticated using (id = auth.uid())
-with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+with check (id = auth.uid());
 
 create policy "active specialties are public" on public.specialties
 for select to anon, authenticated using (is_active);
