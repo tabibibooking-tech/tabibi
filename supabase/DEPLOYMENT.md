@@ -66,7 +66,7 @@ Only the owner doctor can change their own appointment, and only while its statu
 
 - Doctor subscription is 150 EGP/month, with a three-month trial beginning only on explicit admin activation.
 - No booking commission.
-- A seven-day grace period is checked against `grace_ends_at` after a paid-through date. The application must set `status = 'past_due'` and `grace_ends_at = paid_through + interval '7 days'` when a paid term expires; a scheduled server-side job for this transition is not included yet.
+- The schema includes `reconcile_subscription_lifecycle()`: expired trials and paid terms enter `past_due` with seven days of grace; after grace they become `expired`. Schedule it with Supabase Cron (pg_cron) or another trusted scheduler. Example after enabling the pg_cron extension in the dashboard: `select cron.schedule('tabibi-subscription-lifecycle', '*/15 * * * *', $select public.reconcile_subscription_lifecycle();$);` Confirm the extension/schema and schedule in your own project before relying on it.
 - Expired subscriptions do not delete doctor profiles or historical appointments.
 - The database prevents overlapping requested/confirmed appointments and validates clinic schedule, slot length, future time, approved doctor, subscription, and schedule exceptions when a patient submits a booking.
 - The SQL schema and functions have not been executed against this live project or independently penetration-tested. Test first in a disposable Supabase project.
