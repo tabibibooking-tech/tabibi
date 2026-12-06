@@ -199,8 +199,72 @@ $("doctorSearchBtn").addEventListener("click", loadDoctors);
 $("doctorSearch").addEventListener("keydown", (event) => {
   if (event.key === "Enter") loadDoctors();
 });
+
+async function loadPharmacies() {
+  const list = $("pharmacyResults");
+  if (!list) return;
+  const { data, error } = await supabase.from("pharmacies")
+    .select("id,name,phone,address,governorate,city,area,delivery_available")
+    .eq("is_active", true).eq("is_verified", true).order("name");
+  if (error) { list.textContent = "تعذر تحميل الصيدليات حاليًا."; return; }
+  const areaFilter = $("pharmacyArea").value.trim().toLocaleLowerCase("ar");
+  const filtered = (data || []).filter(p => !areaFilter ||
+    [p.governorate,p.city,p.area,p.address].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(areaFilter));
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">لا توجد صيدليات مشاركة موثقة في هذه المنطقة حتى الآن. يمكنك التسجيل كصيدلية للمشاركة بعد المراجعة.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(p => `
+    <article class="doctor-card">
+      <h3>${escapeHtml(p.name)}</h3>
+      <p>${escapeHtml([p.area,p.city,p.governorate].filter(Boolean).join("، "))}</p>
+      <p>${escapeHtml(p.address)} ${p.delivery_available ? " · التوصيل متاح" : ""}</p>
+      <form class="medicine-request-form" data-pharmacy="${p.id}">
+        <label>اسم الدواء أو المادة الفعالة</label>
+        <input name="medicine" required maxlength="160" placeholder="اكتب اسم الدواء">
+        <label>الكمية</label><input name="quantity" type="number" min="1" max="20" value="1" required>
+        <button class="primary" type="submit">إرسال طلب توافر</button>
+        <p class="request-feedback" aria-live="polite"></p>
+      </form>
+    </article>`).join("");
+  list.querySelectorAll(".medicine-request-form").forEach(form => form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!currentUser) { status("سجّل الدخول أولًا لإرسال طلب الدواء.", true); $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+    const feedback = form.querySelector(".request-feedback");
+    const button = form.querySelector("button");
+    button.disabled = true;
+    const { error: requestError } = await supabase.from("medication_requests").insert({
+      patient_user_id: currentUser.id, pharmacy_id: form.dataset.pharmacy,
+      medicine_name: form.elements.medicine.value.trim(),
+      quantity: Number(form.elements.quantity.value)
+    });
+    feedback.textContent = requestError ? "تعذر إرسال الطلب. تأكد من تسجيل الدخول وحاول مرة أخرى." : "تم إرسال طلب التوافر. انتظر رد الصيدلية؛ هذا ليس حجزًا أو طلب صرف مؤكدًا.";
+    button.disabled = false;
+  }));
+}
+$("pharmacyArea").addEventListener("input", loadPharmacies);
+$("pharmacySearchBtn").addEventListener("click", loadPharmacies);
+$("pharmacyJoinForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!currentUser) { status("أنشئ حسابًا أو سجّل الدخول أولًا لتسجيل الصيدلية.", true); $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+  const f = e.currentTarget, b = f.querySelector("button");
+  b.disabled = true;
+  const { error } = await supabase.from("pharmacies").insert({
+    owner_user_id: currentUser.id, name: f.elements.name.value.trim(),
+    phone: f.elements.phone.value.trim(), address: f.elements.address.value.trim(),
+    governorate: f.elements.governorate.value.trim(), city: f.elements.city.value.trim() || null,
+    area: f.elements.area.value.trim(), delivery_available: f.elements.delivery.checked
+  });
+  $("pharmacyJoinFeedback").textContent = error
+    ? "تعذر إرسال التسجيل. قد يكون الحساب مسجلًا بالفعل أو توجد بيانات ناقصة."
+    : "وصل طلب تسجيل الصيدلية للمراجعة. لن تظهر للجمهور قبل التحقق والتفعيل.";
+  if (!error) f.reset();
+  b.disabled = false;
+});
+
 const { data: { session } } = await supabase.auth.getSession();
 renderSession(session?.user || null);
 supabase.auth.onAuthStateChange((_event, sessionNow) => renderSession(sessionNow?.user || null));
 await loadDoctors();
+await loadPharmacies();
 setAuthMode("login");
