@@ -238,7 +238,7 @@ $("pharmacyJoinForm").addEventListener("submit", async e => {
     owner_user_id: currentUser.id, name: f.elements.name.value.trim(),
     phone: f.elements.phone.value.trim(), address: f.elements.address.value.trim(),
     governorate: f.elements.governorate.value.trim(), city: f.elements.city.value.trim() || null,
-    area: f.elements.area.value.trim(), delivery_available: f.elements.delivery.checked
+    area: f.elements.area.value.trim()
   });
   $("pharmacyJoinFeedback").textContent = error
     ? "تعذر إرسال التسجيل. قد يكون الحساب مسجلًا بالفعل أو توجد بيانات ناقصة."
