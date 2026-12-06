@@ -39,3 +39,15 @@ Provider records must be created and verified through a trusted admin process. D
 ## Free-tier note
 
 The implementation is designed to start on Supabase's free tier, subject to current quotas, policies and inactivity limits. Review the current Supabase plan terms before launch.
+
+
+## Pharmacy discovery (initial release)
+
+- Added `pharmacies`, `pharmacy_products`, and `medication_requests` with RLS enabled.
+- Public users can only discover pharmacies after trusted verification and activation.
+- Pharmacy registration creates an inactive, unverified listing; it cannot self-activate.
+- Signed-in patients can submit medicine availability requests to verified pharmacies.
+- Pharmacy owners can read requests addressed to their own pharmacy and update only response fields.
+- Public product visibility is limited to available products from verified active pharmacies.
+- The initial UI supports pharmacy onboarding and availability requests. Inventory management, pharmacy response dashboard, subscription billing, notifications, and end-to-end testing remain future work.
+- Do not treat an availability request as a prescription, confirmed reservation, or guarantee of stock. Prescription-only medicines must follow applicable Egyptian rules.
