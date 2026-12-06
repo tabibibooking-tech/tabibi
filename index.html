@@ -74,9 +74,40 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 </main>
 <footer>© 2026 طبيبي بوكينج TABIBI — المعلومات المنشورة لا تغني عن استشارة الطبيب، والمنصة ليست خدمة طوارئ.</footer>
 <script>
-const input=document.getElementById('specialtySearch'),result=document.getElementById('searchResult');
-function searchSpecialty(){const q=input.value.trim().toLowerCase();if(!q){result.textContent='اكتب اسم التخصص الذي تبحث عنه.';return}let found=0;document.querySelectorAll('.specialty').forEach(card=>{const match=(card.dataset.name+' '+card.innerText).toLowerCase().includes(q);card.style.display=match?'block':'none';if(match)found++});result.textContent=found?'التخصص موجود ضمن التخصصات التي نجهّزها. سيتم تفعيل بيانات الأطباء والحجز بعد اكتمال التحقق.':'لم نعثر على تخصص مطابق في القائمة الحالية. جرّب اسم تخصص آخر.'}
-document.getElementById('searchBtn').addEventListener('click',searchSpecialty);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecialty()});input.addEventListener('input',()=>{if(!input.value.trim())document.querySelectorAll('.specialty').forEach(c=>c.style.display='block')});
+const input=document.getElementById('specialtySearch');
+const result=document.getElementById('searchResult');
+const cards=[...document.querySelectorAll('.specialty')];
+const normalize=value=>value.toLocaleLowerCase('ar').normalize('NFD')
+  .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+function searchSpecialty(){
+  const q=normalize(input.value);
+  if(!q){cards.forEach(card=>card.hidden=false);result.textContent='اكتب اسم التخصص الذي تبحث عنه.';return;}
+  const terms=q.split(/\\s+/).filter(Boolean);
+  let found=0;
+  cards.forEach(card=>{
+    const haystack=normalize(card.dataset.name+' '+card.innerText);
+    const match=terms.every(term=>haystack.includes(term));
+    card.hidden=!match;
+    if(match)found++;
+  });
+  result.textContent=found
+    ? 'وجدنا '+found+' تخصص مناسب ضمن دليلنا الجاري تجهيزه. بيانات الأطباء والحجز ستُفعّل بعد التحقق.'
+    : 'لا يوجد تطابق في التخصصات المعروضة. جرّب كلمة أبسط مثل قلب أو عيون أو أسنان.';
+}
+document.getElementById('searchBtn').addEventListener('click',searchSpecialty);
+input.addEventListener('keydown',event=>{if(event.key==='Enter')searchSpecialty();});
+input.addEventListener('input',()=>{
+  if(!input.value.trim()){cards.forEach(card=>card.hidden=false);result.textContent='دليل الأطباء والحجز المباشر قيد التجهيز والتحقق.';}
+});
+cards.forEach(card=>{
+  card.tabIndex=0;
+  card.setAttribute('role','button');
+  card.setAttribute('aria-label','اختيار تخصص '+card.querySelector('h3').innerText);
+  const choose=()=>{input.value=card.querySelector('h3').innerText;searchSpecialty();input.focus();};
+  card.addEventListener('click',choose);
+  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});
+});
 </script>
 </body>
 </html>
