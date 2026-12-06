@@ -204,43 +204,27 @@ async function loadPharmacies() {
   const list = $("pharmacyResults");
   if (!list) return;
   const { data, error } = await supabase.from("pharmacies")
-    .select("id,name,phone,address,governorate,city,area,delivery_available")
+    .select("id,name,phone,address,governorate,city,area")
     .eq("is_active", true).eq("is_verified", true).order("name");
   if (error) { list.textContent = "تعذر تحميل الصيدليات حاليًا."; return; }
   const areaFilter = $("pharmacyArea").value.trim().toLocaleLowerCase("ar");
   const filtered = (data || []).filter(p => !areaFilter ||
     [p.governorate,p.city,p.area,p.address].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(areaFilter));
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state">لا توجد صيدليات مشاركة موثقة في هذه المنطقة حتى الآن. يمكنك التسجيل كصيدلية للمشاركة بعد المراجعة.</div>';
+    list.innerHTML = '<div class="empty-state">لا توجد صيدليات مشاركة موثقة في هذه المنطقة حتى الآن.</div>';
     return;
   }
-  list.innerHTML = filtered.map(p => `
-    <article class="doctor-card">
-      <h3>${escapeHtml(p.name)}</h3>
-      <p>${escapeHtml([p.area,p.city,p.governorate].filter(Boolean).join("، "))}</p>
-      <p>${escapeHtml(p.address)} ${p.delivery_available ? " · التوصيل متاح" : ""}</p>
-      <form class="medicine-request-form" data-pharmacy="${p.id}">
-        <label>اسم الدواء أو المادة الفعالة</label>
-        <input name="medicine" required maxlength="160" placeholder="اكتب اسم الدواء">
-        <label>الكمية</label><input name="quantity" type="number" min="1" max="20" value="1" required>
-        <button class="primary" type="submit">إرسال طلب توافر</button>
-        <p class="request-feedback" aria-live="polite"></p>
-      </form>
-    </article>`).join("");
-  list.querySelectorAll(".medicine-request-form").forEach(form => form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!currentUser) { status("سجّل الدخول أولًا لإرسال طلب الدواء.", true); $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
-    const feedback = form.querySelector(".request-feedback");
-    const button = form.querySelector("button");
-    button.disabled = true;
-    const { error: requestError } = await supabase.from("medication_requests").insert({
-      patient_user_id: currentUser.id, pharmacy_id: form.dataset.pharmacy,
-      medicine_name: form.elements.medicine.value.trim(),
-      quantity: Number(form.elements.quantity.value)
-    });
-    feedback.textContent = requestError ? "تعذر إرسال الطلب. تأكد من تسجيل الدخول وحاول مرة أخرى." : "تم إرسال طلب التوافر. انتظر رد الصيدلية؛ هذا ليس حجزًا أو طلب صرف مؤكدًا.";
-    button.disabled = false;
-  }));
+  list.innerHTML = filtered.map(p => {
+    const phone = String(p.phone || "").replace(/[^+\\d]/g, "");
+    return `
+      <article class="doctor-card">
+        <h3>${escapeHtml(p.name)}</h3>
+        <p>${escapeHtml([p.area,p.city,p.governorate].filter(Boolean).join("، "))}</p>
+        <p>${escapeHtml(p.address || "العنوان غير متاح")}</p>
+        <p>للتأكد من توافر الدواء والسعر، تواصل مع الصيدلية مباشرة.</p>
+        ${phone ? `<a class="primary call-pharmacy" href="tel:${escapeHtml(phone)}">اتصل بالصيدلية: ${escapeHtml(p.phone)}</a>` : '<p>رقم الهاتف غير متاح حاليًا.</p>'}
+      </article>`;
+  }).join("");
 }
 $("pharmacyArea").addEventListener("input", loadPharmacies);
 $("pharmacySearchBtn").addEventListener("click", loadPharmacies);
