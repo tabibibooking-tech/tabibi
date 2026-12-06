@@ -87,6 +87,31 @@ create index if not exists bookings_by_patient
 create index if not exists bookings_by_doctor
   on public.booking_requests(doctor_id, created_at desc);
 
+-- Keep slot visibility in sync without exposing private booking rows to visitors.
+create or replace function public.sync_slot_after_booking()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if tg_op = 'INSERT' then
+    update public.availability_slots set is_available = false where id = new.slot_id;
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and old.status in ('pending','confirmed')
+     and new.status = 'cancelled' then
+    update public.availability_slots set is_available = true where id = new.slot_id;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists booking_slot_sync on public.booking_requests;
+create trigger booking_slot_sync
+after insert or update of status on public.booking_requests
+for each row execute function public.sync_slot_after_booking();
+
 alter table public.specialties enable row level security;
 alter table public.clinics enable row level security;
 alter table public.doctors enable row level security;
@@ -117,7 +142,6 @@ drop policy if exists "Public can view available slots of listed doctors" on pub
 create policy "Public can view available slots of listed doctors" on public.availability_slots
 for select to anon, authenticated using (
   is_available = true and starts_at > now()
-  and not exists (select 1 from public.booking_requests b where b.slot_id = availability_slots.id and b.status in ('pending','confirmed'))
   and exists (select 1 from public.doctors d where d.id = availability_slots.doctor_id and d.is_active and d.license_verified)
 );
 
