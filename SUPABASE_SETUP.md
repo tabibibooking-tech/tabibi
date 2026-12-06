@@ -51,3 +51,16 @@ The implementation is designed to start on Supabase's free tier, subject to curr
 - Pharmacy approval is a manual trusted-admin action after checking the pharmacy's identity and applicable licence. See [PHARMACY_OPERATIONS.md](./PHARMACY_OPERATIONS.md).
 - The medicine name is not matched against stock. The website does not guarantee availability or price; the user must call the pharmacy. Prescription medicines remain subject to applicable Egyptian rules and pharmacist review.
 - Pharmacy subscriptions are a planned business model only: first three months free, then EGP 100/month. No billing or automatic collection is implemented.
+
+## Static-site deployment with GitHub Pages
+
+A GitHub Actions workflow is now present at `.github/workflows/deploy-pages.yml`. It uploads the repository's static site and deploys it when a commit is pushed to `main`.
+
+One-time repository setting still required:
+1. Open the repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Save. The next push to `main` (or a manual workflow run) can deploy the site.
+5. Check the **Actions** tab for a successful `Deploy Tabibi Booking to GitHub Pages` run. Use the published URL shown by the Pages deployment; do not assume a URL before GitHub reports it.
+
+GitHub Pages hosting is free for a public repository subject to GitHub's current plan limits. A public deployment makes the frontend source and publishable Supabase key visible by design; keep all privileged secrets server-side. Do not treat the site as production-ready until the remaining privacy, abuse-prevention, and end-to-end checks above are complete.
