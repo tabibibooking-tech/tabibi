@@ -78,12 +78,12 @@ const input=document.getElementById('specialtySearch');
 const result=document.getElementById('searchResult');
 const cards=[...document.querySelectorAll('.specialty')];
 const normalize=value=>value.toLocaleLowerCase('ar').normalize('NFD')
-  .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 function searchSpecialty(){
   const q=normalize(input.value);
   if(!q){cards.forEach(card=>card.hidden=false);result.textContent='اكتب اسم التخصص الذي تبحث عنه.';return;}
-  const terms=q.split(/\\s+/).filter(Boolean);
+  const terms=q.split(/\s+/).filter(Boolean);
   let found=0;
   cards.forEach(card=>{
     const haystack=normalize(card.dataset.name+' '+card.innerText);
