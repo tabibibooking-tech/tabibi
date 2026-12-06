@@ -1,80 +1,82 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>طبيبي TABIBI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="طبيبي بوكينج — منصة مصرية قيد الإطلاق تساعدك على العثور على التخصص الطبي المناسب والاستعداد لحجز موعد بسهولة.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b3d2e">
+<title>طبيبي بوكينج | دليلك للوصول إلى الرعاية الطبية</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
-body { background:#F2F2ED; }
-header { background:#0B3D2E; text-align:center; padding:20px 15px 30px; }
-.logo-box { background:white; display:inline-block; padding:10px 22px; border-radius:18px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
-.logo-box img { width:220px; max-width:85vw; height:auto; display:block; }
-header p { color:white; margin-top:14px; font-size:16px; font-weight:600; }
-.search-box { background:white; max-width:650px; margin:-18px auto 18px; padding:12px; border-radius:14px; box-shadow:0 5px 20px rgba(0,0,0,0.1); display:flex; gap:8px; position:relative; z-index:2; }
-.search-box input { flex:1; padding:13px; border:1px solid #ddd; border-radius:10px; font-size:15px; outline:none; }
-.search-box button { background:#D4AF37; border:none; padding:0 22px; border-radius:10px; font-weight:bold; cursor:pointer; }
-.cats { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 15px 15px; }
-.cats span { background:white; padding:8px 14px; border-radius:20px; font-size:14px; border:1px solid #eee; }
-.container { max-width:650px; margin:auto; padding:0 15px 30px; }
-.card { background:white; border-radius:16px; padding:16px; margin-bottom:14px; display:flex; gap:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
-.card img { width:75px; height:75px; border-radius:50%; object-fit:cover; flex-shrink:0; }
-.card h3 { font-size:18px; }
-.stars { color:#D4AF37; font-size:14px; margin:4px 0; font-weight:bold; }
-.card p { font-size:14px; color:#666; line-height:1.5; }
-.btn { background:#0B3D2E; color:white; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:10px; font-size:15px; }
-footer { text-align:center; padding:20px; color:#999; font-size:13px; }
+:root{--green:#0b3d2e;--green2:#145b43;--gold:#d4af37;--cream:#f5f5ef;--ink:#18251f;--muted:#64736b;--white:#fff;--line:#e4e9e3}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+a{color:inherit}header{background:linear-gradient(135deg,var(--green),#092d23);color:white;padding:22px 20px 76px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:28px;letter-spacing:-.5px}.mark{width:42px;height:42px;border-radius:13px;background:var(--gold);color:var(--green);display:grid;place-items:center;font-size:26px}
+header p{max-width:650px;margin:12px auto 0;color:#e0ebe5;font-size:16px}
+main{max-width:1000px;margin:auto;padding:0 18px 45px}.search{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px #0b3d2e12;margin:-42px auto 25px;position:relative}
+.search label{display:block;font-weight:800;margin-bottom:9px}.searchrow{display:flex;gap:9px}.search input{min-width:0;flex:1;border:1px solid #d9e1da;border-radius:11px;padding:13px;font:inherit}.search button,.primary{border:0;border-radius:11px;background:var(--gold);color:#1e2d24;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}
+.notice{background:#fff8df;border:1px solid #f0dfaa;border-radius:13px;padding:13px 15px;color:#5e4a16;font-size:14px;margin:18px 0 30px}
+h1,h2,h3{line-height:1.3}h2{font-size:25px;margin:0 0 10px}.intro{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.specialty{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:center}.specialty .emoji{font-size:29px}.specialty h3{margin:5px 0;font-size:17px}.specialty p{margin:0;color:var(--muted);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:20px 0 32px}.step{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}.num{display:inline-grid;place-items:center;background:#e5eee8;color:var(--green);width:32px;height:32px;border-radius:50%;font-weight:900}.step h3{margin:9px 0 5px}.step p{margin:0;color:var(--muted);font-size:14px}
+.join{background:var(--green);color:white;border-radius:20px;padding:25px;margin-top:28px}.join p{color:#e0ebe5;margin:8px 0 0}.join .soon{display:inline-block;margin-top:14px;border:1px solid #8ca99b;border-radius:999px;padding:5px 12px;font-size:13px;color:#f5e6b4}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;border-top:1px solid var(--line)}
+@media(max-width:560px){.searchrow{flex-direction:column}.search button{width:100%}.brand{font-size:25px}}
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo-box"><img src="logo.png" alt="طبيبي"></div>
-<p>احجز دكتورك في مصر في 20 ثانية - مجاناً 100%</p>
+  <div class="brand"><span class="mark">✚</span><span>طبيبي <small style="font-size:13px;color:#e6d28a">TABIBI BOOKING</small></span></div>
+  <p>طريق أوضح للعثور على التخصص الطبي المناسب — وتجربة حجز أسهل، من مكان واحد.</p>
 </header>
+<main>
+  <section class="search" aria-label="البحث عن تخصص">
+    <label for="specialtySearch">بتدور على تخصص طبي معين؟</label>
+    <div class="searchrow">
+      <input id="specialtySearch" type="search" placeholder="اكتب اسم التخصص، مثل: قلب أو أسنان" autocomplete="off">
+      <button type="button" id="searchBtn">ابحث عن التخصص</button>
+    </div>
+    <p id="searchResult" aria-live="polite" style="margin:10px 0 0;color:#64736b;font-size:13px">دليل الأطباء والحجز المباشر قيد التجهيز والتحقق.</p>
+  </section>
 
-<div class="search-box">
-<input type="text" placeholder="دور على دكتور، تخصص...">
-<button>ابحث</button>
-</div>
+  <div class="notice"><strong>إطلاق تجريبي قريبًا:</strong> نجهّز دليل الأطباء ووسائل الحجز بعد مراجعة بيانات العيادات. لن نعرض أسماء أو تقييمات أو أسعار غير موثقة.</div>
 
-<div class="cats">
-<span>❤️ قلب</span><span>🦷 أسنان</span><span>✨ جلدية</span><span>🦴 عظام</span><span>👁️ عيون</span>
-</div>
+  <section>
+    <h2>التخصصات التي نعمل على إضافتها</h2>
+    <p class="intro">ابدأ باختيار المجال الطبي الذي تبحث عنه. سيتم تفعيل نتائج البحث عند اكتمال إدراج مقدمي الخدمة المعتمدين.</p>
+    <div class="grid" id="specialties">
+      <article class="specialty" data-name="قلب وأوعية دموية قلب"><div class="emoji">❤️</div><h3>القلب والأوعية الدموية</h3><p>أطباء القلب ومتابعة صحة القلب</p></article>
+      <article class="specialty" data-name="أسنان"><div class="emoji">🦷</div><h3>الأسنان</h3><p>طب وجراحة الفم والأسنان</p></article>
+      <article class="specialty" data-name="جلدية"><div class="emoji">✨</div><h3>الجلدية</h3><p>الأمراض الجلدية والعناية بالبشرة</p></article>
+      <article class="specialty" data-name="عظام ومفاصل عظام"><div class="emoji">🦴</div><h3>العظام والمفاصل</h3><p>العظام والإصابات والمفاصل</p></article>
+      <article class="specialty" data-name="عيون"><div class="emoji">👁️</div><h3>العيون</h3><p>طب وجراحة العيون</p></article>
+      <article class="specialty" data-name="أطفال"><div class="emoji">🧸</div><h3>الأطفال</h3><p>صحة الطفل ومتابعة النمو</p></article>
+      <article class="specialty" data-name="نساء وتوليد"><div class="emoji">🌸</div><h3>النساء والتوليد</h3><p>صحة المرأة والمتابعة</p></article>
+      <article class="specialty" data-name="باطنة"><div class="emoji">🩺</div><h3>الباطنة</h3><p>التشخيص والمتابعة الطبية</p></article>
+    </div>
+  </section>
 
-<div class="container">
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=12">
-<div style="flex:1">
-<h3>د. أحمد محمود</h3>
-<div class="stars">⭐ 4.9 • 120 تقييم</div>
-<p>استشاري قلب وأوعية دموية<br>خبرة 15 سنة • الكشف 300 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
+  <section style="margin-top:36px">
+    <h2>كيف ستعمل طبيبي؟</h2>
+    <p class="intro">خطوات بسيطة عندما يتم إطلاق خدمة الحجز.</p>
+    <div class="steps">
+      <article class="step"><span class="num">1</span><h3>ابحث عن التخصص</h3><p>اختر التخصص والمنطقة التي تناسبك.</p></article>
+      <article class="step"><span class="num">2</span><h3>راجع بيانات الطبيب</h3><p>اطّلع على بيانات العيادة والخدمات ومواعيدها بعد التحقق منها.</p></article>
+      <article class="step"><span class="num">3</span><h3>اطلب موعدًا</h3><p>أرسل طلب الحجز من خلال وسيلة التواصل المعتمدة لدى العيادة.</p></article>
+    </div>
+  </section>
 
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=32">
-<div style="flex:1">
-<h3>د. سارة عبد الله</h3>
-<div class="stars">⭐ 4.8 • 98 تقييم</div>
-<p>أخصائية جلدية وتجميل<br>خبرة 10 سنوات • الكشف 250 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
-
-<div class="card">
-<img src="https://i.pravatar.cc/150?img=53">
-<div style="flex:1">
-<h3>د. محمد علي</h3>
-<div class="stars">⭐ 4.9 • 150 تقييم</div>
-<p>استشاري عظام ومفاصل<br>خبرة 12 سنة • الكشف 350 ج</p>
-<button class="btn">احجز الآن مجاناً</button>
-</div>
-</div>
-</div>
-
-<footer>© 2026 طبيبي TABIBI</footer>
+  <section class="join">
+    <h2>هل أنت طبيب أو تدير عيادة؟</h2>
+    <p>نعمل على تجهيز دليل يسهّل وصول المرضى إلى بيانات العيادات ومواعيدها. سيتم فتح تسجيل الأطباء والعيادات بعد استكمال إجراءات التحقق والتواصل.</p>
+    <span class="soon">تسجيل مقدمي الخدمة — قريبًا</span>
+  </section>
+</main>
+<footer>© 2026 طبيبي بوكينج TABIBI — المعلومات المنشورة لا تغني عن استشارة الطبيب، والمنصة ليست خدمة طوارئ.</footer>
+<script>
+const input=document.getElementById('specialtySearch'),result=document.getElementById('searchResult');
+function searchSpecialty(){const q=input.value.trim().toLowerCase();if(!q){result.textContent='اكتب اسم التخصص الذي تبحث عنه.';return}let found=0;document.querySelectorAll('.specialty').forEach(card=>{const match=(card.dataset.name+' '+card.innerText).toLowerCase().includes(q);card.style.display=match?'block':'none';if(match)found++});result.textContent=found?'التخصص موجود ضمن التخصصات التي نجهّزها. سيتم تفعيل بيانات الأطباء والحجز بعد اكتمال التحقق.':'لم نعثر على تخصص مطابق في القائمة الحالية. جرّب اسم تخصص آخر.'}
+document.getElementById('searchBtn').addEventListener('click',searchSpecialty);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecialty()});input.addEventListener('input',()=>{if(!input.value.trim())document.querySelectorAll('.specialty').forEach(c=>c.style.display='block')});
+</script>
 </body>
 </html>
