@@ -1,44 +1,39 @@
-# Tabibi Booking — backend setup
+# Tabibi Booking — Supabase and deployment status
 
-The current website is a pre-launch directory. It does not yet accept live appointments.
+The GitHub repository `tabibibooking-tech/tabibi` is connected to the Supabase project `tnesukfeodjxotflxmgf`.
 
-## 1. Create a free Supabase project
-1. Open https://supabase.com/dashboard and create a project.
-2. Choose a strong database password and store it in your password manager.
-3. Select a region close to your users if available.
-4. Wait for the database to finish provisioning.
+## Current implementation
 
-## 2. Create the database schema
-1. In Supabase, open **SQL Editor** → **New query**.
-2. Copy the complete contents of `supabase/migrations/202612060001_initial_schema.sql`.
-3. Run it once and confirm it completes without errors.
+- Supabase project is active.
+- Database schema and row-level security are deployed.
+- Public specialty directory has been seeded with eight specialties.
+- Patient email/password sign-up and sign-in are wired to Supabase Auth in `app.js`.
+- The doctor directory reads only active doctors whose licenses are marked verified.
+- The booking UI reads future available slots and submits authenticated booking requests.
+- A unique partial index prevents more than one pending/confirmed request for the same slot.
+- The booking trigger marks a slot unavailable after a request is submitted.
 
-This creates specialties, clinics, doctors, doctor-specialty links, availability slots and booking requests. Row Level Security is enabled. Only verified active providers appear in the public directory. Booking requests require a signed-in patient; anonymous booking is intentionally disabled until server-side anti-spam protection is added.
+## Database migrations
 
-## 3. Add initial specialties
-After the migration succeeds, run:
+- `supabase/migrations/202612060001_initial_schema.sql` is the baseline schema for the current application.
+- `supabase/migrations/202612060002_align_booking_workflow.sql` adds the booking-slot workflow and verified-provider fields.
+- These files are migration source history. Do not blindly rerun them against an already-provisioned database; use the Supabase migration history and review the target environment first.
 
-```sql
-insert into public.specialties (name_ar, slug) values
-('القلب والأوعية الدموية','cardiology'),
-('الأسنان','dentistry'),
-('الجلدية','dermatology'),
-('العظام والمفاصل','orthopedics'),
-('العيون','ophthalmology'),
-('الأطفال','pediatrics'),
-('النساء والتوليد','ob-gyn'),
-('الباطنة','internal-medicine')
-on conflict (slug) do nothing;
-```
+## Public key and security
 
-## 4. Keep credentials safe
-- The Supabase project URL and publishable/anon key may be used in browser code after RLS is correctly configured.
-- Never put the `service_role` key, database password, or personal patient data in GitHub or frontend JavaScript.
-- Do not mark doctors/clinics verified until their credentials and details have been checked.
-- Do not use real patient data for testing. Use synthetic test accounts only.
+The browser app uses the Supabase project URL and a publishable/legacy anon key only. These are designed for client-side use when Row Level Security is enabled. Never put a `service_role` key, database password, or other secret in `index.html`, `app.js`, or GitHub.
 
-## 5. What is not live yet
-This migration is only the database foundation. Authentication screens, provider onboarding, admin verification, secure booking confirmation/cancellation, notifications, rate limiting/CAPTCHA and the frontend Supabase connection still need implementation and testing. Do not advertise live booking until those steps pass end-to-end tests.
+Provider records must be created and verified through a trusted admin process. Do not mark a provider active or license-verified without checking their credentials. Use synthetic patient accounts for testing, not real patient records.
+
+## Important limitations before public launch
+
+- No verified doctors or real appointment slots have been loaded yet; the directory may correctly show an empty state.
+- Provider onboarding and a protected admin verification dashboard are not implemented.
+- Doctors cannot yet confirm, reschedule, or cancel bookings through a dedicated dashboard.
+- Patient booking history and cancellation flows are not yet implemented.
+- Email/WhatsApp/SMS notifications, CAPTCHA/rate limiting, production monitoring, privacy terms and end-to-end testing remain to be completed.
+- A submitted request is **pending**, not a confirmed appointment. Do not advertise live confirmed booking until the complete workflow has been tested.
 
 ## Free-tier note
-Supabase offers a free tier subject to its current limits and policies; availability, quotas and inactivity behavior can change. No paid plan is required to prepare this prototype.
+
+The implementation is designed to start on Supabase's free tier, subject to current quotas, policies and inactivity limits. Review the current Supabase plan terms before launch.
