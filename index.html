@@ -105,12 +105,16 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 
 <section class="directory-panel" id="pharmacyService">
   <h2>اطلب دواءك حسب منطقتك</h2>
-  <p class="intro">ابحث عن الصيدليات المشاركة في منطقتك وأرسل طلبًا للاستفسار عن توافر الدواء. الخدمة مجانية للجمهور.</p>
-  <div class="directory-search"><input id="pharmacyArea" type="search" placeholder="اكتب المنطقة أو المدينة أو المحافظة"><button class="primary" id="pharmacySearchBtn" type="button">ابحث عن صيدليات</button></div>
+  <p class="intro">اكتب اسم الدواء وحدد منطقتك لعرض الصيدليات المشاركة والتواصل معها مباشرة. الخدمة مجانية للجمهور.</p>
+  <div class="directory-search">
+    <input id="medicineSearch" type="search" placeholder="اسم الدواء أو المادة الفعالة (للاسترشاد)">
+    <input id="pharmacyArea" type="search" placeholder="المنطقة أو المدينة أو المحافظة">
+    <button class="primary" id="pharmacySearchBtn" type="button">اعرض الصيدليات</button>
+  </div>
   <div id="pharmacyResults" class="doctor-list" aria-live="polite"><p>جارٍ تحميل الصيدليات المشاركة...</p></div>
-  <div class="notice">طلب التوافر لا يضمن وجود الدواء ولا يمثل وصفة أو حجزًا مؤكدًا. الأدوية التي تتطلب وصفة لا تُصرف إلا وفق القواعد القانونية وبعد مراجعة الصيدلي.</div>
+  <div class="notice">الموقع دليل للتواصل فقط؛ كتابة اسم الدواء لا تعني التحقق من توافره أو سعره. اتصل بالصيدلية للتأكد. صرف الأدوية، خصوصًا التي تتطلب وصفة، يخضع للقواعد القانونية ومراجعة الصيدلي.</div>
   <h3>هل تدير صيدلية؟</h3>
-  <p>سجّل بيانات الصيدلية مجانًا خلال فترة الإطلاق التجريبي، وبعد التحقق والتفعيل تظهر في نتائج منطقتك. الاشتراك المستهدف بعد 3 أشهر مجانية: 100 جنيه شهريًا.</p>
+  <p>سجّل اسم الصيدلية ورقم الهاتف والعنوان والمنطقة فقط. بعد التحقق والتفعيل تظهر بيانات الاتصال للجمهور. أول 3 أشهر مجانية، ثم الاشتراك المستهدف 100 جنيه شهريًا.</p>
   <form id="pharmacyJoinForm" class="auth-fields">
     <div><label>اسم الصيدلية</label><input name="name" required maxlength="160"></div>
     <div><label>رقم الهاتف</label><input name="phone" required maxlength="30" type="tel"></div>
@@ -118,7 +122,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
     <div><label>المدينة / المركز</label><input name="city" maxlength="100"></div>
     <div><label>المنطقة</label><input name="area" required maxlength="120"></div>
     <div><label>العنوان بالتفصيل</label><input name="address" required maxlength="240"></div>
-    <label><input name="delivery" type="checkbox" style="width:auto"> خدمة توصيل متاحة</label>
     <button class="primary" type="submit">تسجيل الصيدلية للمراجعة</button>
   </form>
   <p id="pharmacyJoinFeedback" aria-live="polite"></p>
