@@ -208,6 +208,7 @@ async function loadPharmacies() {
     .eq("is_active", true).eq("is_verified", true).order("name");
   if (error) { list.textContent = "تعذر تحميل الصيدليات حاليًا."; return; }
   const areaFilter = $("pharmacyArea").value.trim().toLocaleLowerCase("ar");
+  const medicineName = $("medicineSearch")?.value.trim() || "";
   const filtered = (data || []).filter(p => !areaFilter ||
     [p.governorate,p.city,p.area,p.address].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(areaFilter));
   if (!filtered.length) {
@@ -221,7 +222,7 @@ async function loadPharmacies() {
         <h3>${escapeHtml(p.name)}</h3>
         <p>${escapeHtml([p.area,p.city,p.governorate].filter(Boolean).join("، "))}</p>
         <p>${escapeHtml(p.address || "العنوان غير متاح")}</p>
-        <p>للتأكد من توافر الدواء والسعر، تواصل مع الصيدلية مباشرة.</p>
+        <p>${medicineName ? "اسأل عن: " + escapeHtml(medicineName) + " — " : ""}اتصل للتأكد من التوافر والسعر مباشرة.</p>
         ${phone ? `<a class="primary call-pharmacy" href="tel:${escapeHtml(phone)}">اتصل بالصيدلية: ${escapeHtml(p.phone)}</a>` : '<p>رقم الهاتف غير متاح حاليًا.</p>'}
       </article>`;
   }).join("");
