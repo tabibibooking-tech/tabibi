@@ -117,7 +117,8 @@ drop policy if exists "Public can view available slots of listed doctors" on pub
 create policy "Public can view available slots of listed doctors" on public.availability_slots
 for select to anon, authenticated using (
   is_available = true and starts_at > now()
-  and exists (select 1 from public.doctors d where d.id = doctor_id and d.is_active and d.license_verified)
+  and not exists (select 1 from public.booking_requests b where b.slot_id = availability_slots.id and b.status in ('pending','confirmed'))
+  and exists (select 1 from public.doctors d where d.id = availability_slots.doctor_id and d.is_active and d.license_verified)
 );
 
 -- Patients may submit and view only their own booking requests.
@@ -131,6 +132,7 @@ with check (
     select 1 from public.availability_slots s
     join public.doctors d on d.id = s.doctor_id
     where s.id = slot_id and s.doctor_id = doctor_id
+      and s.doctor_id = booking_requests.doctor_id
       and s.is_available = true and s.starts_at > now()
       and d.is_active = true and d.license_verified = true
   )
@@ -152,5 +154,10 @@ using (
 -- No public/anon booking insertion, no client-side status changes, and no self-verification.
 -- Add carefully scoped server-side/admin workflows before enabling provider management.
 revoke all on public.booking_requests from anon;
-grant select on public.specialties, public.clinics, public.doctors, public.doctor_specialties, public.availability_slots to anon, authenticated;
+revoke all on public.specialties, public.clinics, public.doctors, public.doctor_specialties, public.availability_slots from anon, authenticated;
+grant select on public.specialties (id, name_ar, slug, is_active, created_at) to anon, authenticated;
+grant select on public.clinics (id, name, governorate, city, address, phone, is_verified, is_active, created_at, updated_at) to anon, authenticated;
+grant select on public.doctors (id, clinic_id, full_name, professional_title, bio, governorate, city, consultation_fee, currency, license_verified, is_active, created_at, updated_at) to anon, authenticated;
+grant select on public.doctor_specialties (doctor_id, specialty_id) to anon, authenticated;
+grant select on public.availability_slots (id, doctor_id, clinic_id, starts_at, ends_at, is_available, created_at) to anon, authenticated;
 grant select, insert on public.booking_requests to authenticated;
