@@ -17,6 +17,8 @@ The GitHub repository `tabibibooking-tech/tabibi` is connected to the Supabase p
 
 - `supabase/migrations/202612060001_initial_schema.sql` is the baseline schema for the current application.
 - `supabase/migrations/202612060002_align_booking_workflow.sql` adds the booking-slot workflow and verified-provider fields.
+- `supabase/migrations/202612060003_security_cleanup.sql` consolidates row-level policies and revokes direct RPC execution of the trigger function.
+- `supabase/migrations/202612060004_doctor_self_access.sql` lets signed-in doctors read their own provider profile before public verification.
 - These files are migration source history. Do not blindly rerun them against an already-provisioned database; use the Supabase migration history and review the target environment first.
 
 ## Public key and security
