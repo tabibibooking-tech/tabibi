@@ -41,13 +41,13 @@ Provider records must be created and verified through a trusted admin process. D
 The implementation is designed to start on Supabase's free tier, subject to current quotas, policies and inactivity limits. Review the current Supabase plan terms before launch.
 
 
-## Pharmacy discovery (initial release)
+## Pharmacy directory (direct contact only)
 
-- Added `pharmacies`, `pharmacy_products`, and `medication_requests` with RLS enabled.
-- Public users can only discover pharmacies after trusted verification and activation.
-- Pharmacy registration creates an inactive, unverified listing; it cannot self-activate.
-- Signed-in patients can submit medicine availability requests to verified pharmacies.
-- Pharmacy owners can read requests addressed to their own pharmacy and update only response fields.
-- Public product visibility is limited to available products from verified active pharmacies.
-- The initial UI supports pharmacy onboarding and availability requests. Inventory management, pharmacy response dashboard, subscription billing, notifications, and end-to-end testing remain future work.
-- Do not treat an availability request as a prescription, confirmed reservation, or guarantee of stock. Prescription-only medicines must follow applicable Egyptian rules.
+- The active pharmacy feature is a directory: users enter a medicine name for their own reference, filter participating pharmacies by governorate/city/area, and call the pharmacy directly.
+- The directory reads only `pharmacies` rows where both `is_active` and `is_verified` are true.
+- Pharmacy registration requires a signed-in account and collects only the pharmacy name, phone, address, governorate, city, and area.
+- New pharmacy profiles are created inactive and unverified. Owners cannot self-activate or self-verify their listing.
+- There is no in-platform medicine request, inventory, pharmacy response dashboard, online payment, or pharmacy order workflow. The old `pharmacy_products` and `medication_requests` tables are unused and intentionally retained for now; do not populate them.
+- Pharmacy approval is a manual trusted-admin action after checking the pharmacy's identity and applicable licence. See [PHARMACY_OPERATIONS.md](./PHARMACY_OPERATIONS.md).
+- The medicine name is not matched against stock. The website does not guarantee availability or price; the user must call the pharmacy. Prescription medicines remain subject to applicable Egyptian rules and pharmacist review.
+- Pharmacy subscriptions are a planned business model only: first three months free, then EGP 100/month. No billing or automatic collection is implemented.
