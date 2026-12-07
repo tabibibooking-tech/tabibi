@@ -287,11 +287,11 @@ async function loadUserPortals(user) {
         <p>${escapeHtml(b.doctors?.professional_title || "")}</p>
         <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
         <p>حالة الطلب: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
-        ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" type="button">إلغاء الطلب</button>' : ""}
+        ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
         <p class="booking-feedback" aria-live="polite"></p>
       </article>`).join("");
-    patientList.querySelectorAll(".cancel-patient").forEach((button,i) =>
-      button.addEventListener("click", () => updateBooking(patientRows[i].id,"cancelled",button)));
+    patientList.querySelectorAll(".cancel-patient").forEach(button =>
+      button.addEventListener("click", () => updateBooking(button.dataset.id,"cancelled",button)));
   }
 
   const { data: doctor, error: doctorError } = await supabase.from("doctors")
@@ -318,19 +318,13 @@ async function loadUserPortals(user) {
       <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
       <p>ملاحظة: ${escapeHtml(b.note || "—")}</p>
       <p>الحالة: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
-      ${b.status === "pending" ? '<button class="primary doctor-confirm" type="button">تأكيد الموعد</button><button class="auth-secondary doctor-cancel" type="button">إلغاء الطلب</button>' : ""}
-      ${b.status === "confirmed" ? '<button class="auth-secondary doctor-complete" type="button">تسجيل كمكتمل</button><button class="auth-secondary doctor-cancel" type="button">إلغاء الموعد</button>' : ""}
+      ${b.status === "pending" ? '<button class="primary doctor-confirm" data-id="' + escapeHtml(b.id) + '" type="button">تأكيد الموعد</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
+      ${b.status === "confirmed" ? '<button class="auth-secondary doctor-complete" data-id="' + escapeHtml(b.id) + '" type="button">تسجيل كمكتمل</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الموعد</button>' : ""}
       <p class="booking-feedback" aria-live="polite"></p>
     </article>`).join("");
-  list.querySelectorAll(".doctor-confirm").forEach((button,i) => button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"confirmed",button)));
-  list.querySelectorAll(".doctor-cancel").forEach(button => {
-    const card=button.closest("article"), i=[...list.children].indexOf(card);
-    button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"cancelled",button));
-  });
-  list.querySelectorAll(".doctor-complete").forEach(button => {
-    const card=button.closest("article"), i=[...list.children].indexOf(card);
-    button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"completed",button));
-  });
+  list.querySelectorAll(".doctor-confirm").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"confirmed",button)));
+  list.querySelectorAll(".doctor-cancel").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"cancelled",button)));
+  list.querySelectorAll(".doctor-complete").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"completed",button)));
 }
 $("slotCreateForm").addEventListener("submit", async event => {
   event.preventDefault();
