@@ -224,7 +224,7 @@ async function loadPharmacies() {
     return;
   }
   list.innerHTML = filtered.map(p => {
-    const phone = String(p.phone || "").replace(/[^+\\d]/g, "");
+    const phone = String(p.phone || "").replace(/[^0-9+]/g, "");
     return `
       <article class="doctor-card">
         <h3>${escapeHtml(p.name)}</h3>
@@ -314,7 +314,7 @@ async function loadUserPortals(user) {
   list.innerHTML = doctorRows.map(b => `
     <article class="doctor-card">
       <h3>${escapeHtml(b.patient_name)}</h3>
-      <p>الهاتف: <a href="tel:${escapeHtml(String(b.patient_phone).replace(/[^+\\d]/g,""))}">${escapeHtml(b.patient_phone)}</a></p>
+      <p>الهاتف: <a href="tel:${escapeHtml(String(b.patient_phone).replace(/[^0-9+]/g,""))}">${escapeHtml(b.patient_phone)}</a></p>
       <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
       <p>ملاحظة: ${escapeHtml(b.note || "—")}</p>
       <p>الحالة: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
