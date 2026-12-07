@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tabibibooking-tech.github.io/tabibi/sitemap.xml
