@@ -30,10 +30,10 @@ Provider records must be created and verified through a trusted admin process. D
 ## Important limitations before public launch
 
 - No verified doctors or real appointment slots have been loaded yet; the directory may correctly show an empty state.
-- Provider onboarding and a protected admin verification dashboard are not implemented.
-- Doctors cannot yet confirm, reschedule, or cancel bookings through a dedicated dashboard.
-- Patient booking history and cancellation flows are not yet implemented.
-- Email/WhatsApp/SMS notifications, CAPTCHA/rate limiting, production monitoring, privacy terms and end-to-end testing remain to be completed.
+- Doctor/clinic self-registration now creates private pending applications. A protected admin review panel is implemented; first-owner admin enrollment is a one-time manual step documented in `ADMIN_SETUP.md`.
+- A doctor dashboard now supports adding availability slots and confirming, cancelling, or completing booking requests. Patients can view their own booking history and cancel pending requests.
+- Booking status changes are constrained by RLS and database transition guards. Rescheduling is not implemented yet.
+- Initial Arabic privacy and terms pages are present but require legal review. Email/WhatsApp/SMS notifications, CAPTCHA/rate limiting, production monitoring, and end-to-end testing remain to be completed.
 - A submitted request is **pending**, not a confirmed appointment. Do not advertise live confirmed booking until the complete workflow has been tested.
 
 ## Free-tier note
@@ -64,3 +64,14 @@ One-time repository setting still required:
 5. Check the **Actions** tab for a successful `Deploy Tabibi Booking to GitHub Pages` run. Use the published URL shown by the Pages deployment; do not assume a URL before GitHub reports it.
 
 GitHub Pages hosting is free for a public repository subject to GitHub's current plan limits. A public deployment makes the frontend source and publishable Supabase key visible by design; keep all privileged secrets server-side. Do not treat the site as production-ready until the remaining privacy, abuse-prevention, and end-to-end checks above are complete.
+
+
+## December 7 implementation update
+
+- Added `provider_applications` and `platform_admins`, both with RLS enabled.
+- Applicants can submit a doctor or clinic profile. Applicant rows are private; public directory records are created only by an authenticated administrator after independent verification.
+- The website includes a protected admin review panel. Follow `ADMIN_SETUP.md` to grant the project owner the first admin role after the owner creates a normal account.
+- Patients can view their own booking requests and cancel pending requests. Doctors with active, verified profiles can create availability slots and manage assigned requests.
+- Booking status transitions are enforced in the database. The RPC runs as invoker; a trigger guard prevents changes to booking details, and a trigger-only function releases a slot after a valid cancellation.
+- Added Arabic `privacy.html` and `terms.html` pages and linked them from the homepage. Both are initial drafts and need legal review before public launch.
+- Removed the duplicate Jekyll Pages workflow so only the static-site deployment workflow remains.
