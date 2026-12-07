@@ -359,4 +359,6 @@ renderSession(session?.user || null);
 supabase.auth.onAuthStateChange((_event, sessionNow) => renderSession(sessionNow?.user || null));
 await loadDoctors();
 await loadPharmacies();
+await loadProviderSpecialties();
+$("providerType").dispatchEvent(new Event("change"));
 setAuthMode("login");
