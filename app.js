@@ -38,8 +38,14 @@ function renderSession(user) {
   $("authForm").hidden = !!user;
   $("signedInPanel").hidden = !user;
   $("signedInEmail").textContent = user?.email || "";
-  if (!user) $("adminReview").hidden = true;
-  else void loadAdminDashboard(user);
+  if (!user) {
+    $("adminReview").hidden = true;
+    $("patientBookings").hidden = true;
+    $("doctorPortal").hidden = true;
+  } else {
+    void loadAdminDashboard(user);
+    void loadUserPortals(user);
+  }
 }
 async function loadDoctors() {
   const list = $("doctorResults");
@@ -249,6 +255,96 @@ $("pharmacyJoinForm").addEventListener("submit", async e => {
   b.disabled = false;
 });
 
+
+
+async function updateBooking(id, status, button) {
+  button.disabled = true;
+  const { error } = await supabase.rpc("update_booking_status", {
+    p_booking_id: id, p_new_status: status
+  });
+  if (error) {
+    const feedback = button.closest("article")?.querySelector(".booking-feedback");
+    if (feedback) feedback.textContent = "تعذر تحديث الطلب. قد تكون حالته تغيرت بالفعل.";
+    button.disabled = false;
+    return;
+  }
+  await loadUserPortals(currentUser);
+}
+async function loadUserPortals(user) {
+  const patientPanel = $("patientBookings");
+  const patientList = $("patientBookingList");
+  patientPanel.hidden = false;
+  patientList.textContent = "جارٍ تحميل طلباتك...";
+  const { data: patientRows, error: patientError } = await supabase.from("booking_requests")
+    .select("id,patient_name,patient_phone,status,note,created_at,doctors(full_name,professional_title),availability_slots(starts_at,ends_at)")
+    .eq("patient_user_id", user.id).order("created_at", {ascending:false}).limit(30);
+  if (patientError) patientList.textContent = "تعذر تحميل سجل الحجوزات.";
+  else if (!patientRows?.length) patientList.textContent = "لا توجد طلبات حجز مرتبطة بحسابك حتى الآن.";
+  else {
+    patientList.innerHTML = patientRows.map(b => `
+      <article class="doctor-card">
+        <h3>${escapeHtml(b.doctors?.full_name || "طبيب")}</h3>
+        <p>${escapeHtml(b.doctors?.professional_title || "")}</p>
+        <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
+        <p>حالة الطلب: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
+        ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" type="button">إلغاء الطلب</button>' : ""}
+        <p class="booking-feedback" aria-live="polite"></p>
+      </article>`).join("");
+    patientList.querySelectorAll(".cancel-patient").forEach((button,i) =>
+      button.addEventListener("click", () => updateBooking(patientRows[i].id,"cancelled",button)));
+  }
+
+  const { data: doctor, error: doctorError } = await supabase.from("doctors")
+    .select("id,full_name,is_active,license_verified").eq("user_id", user.id).maybeSingle();
+  const doctorPanel = $("doctorPortal");
+  if (doctorError || !doctor) { doctorPanel.hidden = true; return; }
+  doctorPanel.hidden = false;
+  if (!doctor.is_active || !doctor.license_verified) {
+    $("doctorBookingList").textContent = "ملف الطبيب قيد مراجعة الإدارة والتحقق من الترخيص. ستظهر أدوات إدارة المواعيد بعد الاعتماد.";
+    $("slotCreateForm").hidden = true;
+    return;
+  }
+  $("slotCreateForm").hidden = false;
+  const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
+    .select("id,patient_name,patient_phone,note,status,created_at,availability_slots(starts_at,ends_at)")
+    .eq("doctor_id", doctor.id).order("created_at",{ascending:false}).limit(50);
+  const list = $("doctorBookingList");
+  if (doctorBookingsError) { list.textContent = "تعذر تحميل طلبات المرضى."; return; }
+  if (!doctorRows?.length) { list.textContent = "لا توجد طلبات حجز حتى الآن."; return; }
+  list.innerHTML = doctorRows.map(b => `
+    <article class="doctor-card">
+      <h3>${escapeHtml(b.patient_name)}</h3>
+      <p>الهاتف: <a href="tel:${escapeHtml(String(b.patient_phone).replace(/[^+\\d]/g,""))}">${escapeHtml(b.patient_phone)}</a></p>
+      <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
+      <p>ملاحظة: ${escapeHtml(b.note || "—")}</p>
+      <p>الحالة: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
+      ${b.status === "pending" ? '<button class="primary doctor-confirm" type="button">تأكيد الموعد</button><button class="auth-secondary doctor-cancel" type="button">إلغاء الطلب</button>' : ""}
+      ${b.status === "confirmed" ? '<button class="auth-secondary doctor-complete" type="button">تسجيل كمكتمل</button><button class="auth-secondary doctor-cancel" type="button">إلغاء الموعد</button>' : ""}
+      <p class="booking-feedback" aria-live="polite"></p>
+    </article>`).join("");
+  list.querySelectorAll(".doctor-confirm").forEach((button,i) => button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"confirmed",button)));
+  list.querySelectorAll(".doctor-cancel").forEach(button => {
+    const card=button.closest("article"), i=[...list.children].indexOf(card);
+    button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"cancelled",button));
+  });
+  list.querySelectorAll(".doctor-complete").forEach(button => {
+    const card=button.closest("article"), i=[...list.children].indexOf(card);
+    button.addEventListener("click",()=>updateBooking(doctorRows[i].id,"completed",button));
+  });
+}
+$("slotCreateForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f=event.currentTarget, button=f.querySelector("button[type=submit]"), feedback=$("slotCreateFeedback");
+  const {data:doctor}=await supabase.from("doctors").select("id,is_active,license_verified").eq("user_id",currentUser.id).single();
+  if(!doctor || !doctor.is_active || !doctor.license_verified){feedback.textContent="لا يمكن إضافة مواعيد قبل اعتماد ملف الطبيب.";return;}
+  const starts=new Date(f.elements.startsAt.value), ends=new Date(f.elements.endsAt.value);
+  if(Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || starts<=new Date() || ends<=starts){feedback.textContent="اختر بداية مستقبلية ونهاية بعد البداية.";return;}
+  button.disabled=true;
+  const {error}=await supabase.from("availability_slots").insert({doctor_id:doctor.id,starts_at:starts.toISOString(),ends_at:ends.toISOString(),is_available:true});
+  feedback.textContent=error?"تعذر إضافة الموعد. راجع الوقت وحاول مرة أخرى.":"تمت إضافة الموعد المتاح.";
+  if(!error) f.reset();
+  button.disabled=false;
+});
 
 async function loadProviderSpecialties() {
   const select = $("providerSpecialty");
