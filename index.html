@@ -101,6 +101,29 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
     <p>نعمل على تجهيز دليل يسهّل وصول المرضى إلى بيانات العيادات ومواعيدها. سيتم فتح تسجيل الأطباء والعيادات بعد استكمال إجراءات التحقق والتواصل.</p>
     <span class="soon">تسجيل مقدمي الخدمة — قريبًا</span>
   </section>
+  <section class="directory-panel" id="providerApply">
+    <h2>انضم كطبيب أو منشأة طبية</h2>
+    <p class="intro">قدّم بياناتك الأساسية. لن يظهر الملف للجمهور إلا بعد مراجعة البيانات والتحقق من الترخيص.</p>
+    <form id="providerApplicationForm" class="auth-fields">
+      <div><label for="providerType">نوع مقدم الخدمة</label><select id="providerType" name="providerType" required><option value="doctor">طبيب</option><option value="clinic">عيادة / مركز طبي</option></select></div>
+      <div><label for="providerDisplayName">الاسم المهني أو اسم المنشأة</label><input id="providerDisplayName" name="displayName" required maxlength="160"></div>
+      <div id="providerProfessionalTitleWrap"><label for="providerProfessionalTitle">الدرجة أو المسمى المهني</label><input id="providerProfessionalTitle" name="professionalTitle" maxlength="120" placeholder="مثال: أخصائي"></div>
+      <div id="providerSpecialtyWrap"><label for="providerSpecialty">التخصص</label><select id="providerSpecialty" name="specialtyId"><option value="">جارٍ تحميل التخصصات...</option></select></div>
+      <div><label for="providerPhone">رقم التواصل المهني</label><input id="providerPhone" name="phone" type="tel" required maxlength="30"></div>
+      <div><label for="providerGovernorate">المحافظة</label><input id="providerGovernorate" name="governorate" required maxlength="100"></div>
+      <div><label for="providerCity">المدينة / المركز</label><input id="providerCity" name="city" maxlength="100"></div>
+      <div><label for="providerArea">المنطقة</label><input id="providerArea" name="area" maxlength="120"></div>
+      <div><label for="providerAddress">العنوان</label><input id="providerAddress" name="address" required maxlength="240"></div>
+      <div><label for="providerBio">نبذة مختصرة</label><input id="providerBio" name="bio" maxlength="500"></div>
+      <button class="primary" type="submit">إرسال طلب الانضمام</button>
+    </form>
+    <p id="providerApplyFeedback" aria-live="polite"></p>
+  </section>
+  <section class="directory-panel" id="adminReview" hidden>
+    <h2>مراجعة طلبات مقدمي الخدمة</h2>
+    <p class="intro">اعتمد الطلب فقط بعد التحقق المستقل من هوية مقدم الخدمة وترخيصه.</p>
+    <div id="providerApplications" class="doctor-list"></div>
+  </section>
 </main>
 
 <section class="directory-panel" id="pharmacyService">
