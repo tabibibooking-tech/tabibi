@@ -38,6 +38,8 @@ function renderSession(user) {
   $("authForm").hidden = !!user;
   $("signedInPanel").hidden = !user;
   $("signedInEmail").textContent = user?.email || "";
+  if (!user) $("adminReview").hidden = true;
+  else void loadAdminDashboard(user);
 }
 async function loadDoctors() {
   const list = $("doctorResults");
@@ -245,6 +247,111 @@ $("pharmacyJoinForm").addEventListener("submit", async e => {
     : "وصل طلب تسجيل الصيدلية للمراجعة. لن تظهر للجمهور قبل التحقق والتفعيل.";
   if (!error) f.reset();
   b.disabled = false;
+});
+
+
+async function loadProviderSpecialties() {
+  const select = $("providerSpecialty");
+  if (!select) return;
+  const { data, error } = await supabase.from("specialties").select("id,name_ar").eq("is_active", true).order("name_ar");
+  if (error) { $("providerApplyFeedback").textContent = "تعذر تحميل التخصصات. يمكنك إعادة المحاولة لاحقًا."; return; }
+  select.innerHTML = '<option value="">اختر التخصص</option>' + (data || []).map(s =>
+    '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name_ar) + '</option>'
+  ).join("");
+}
+async function loadAdminDashboard(user) {
+  const panel = $("adminReview");
+  if (!panel) return;
+  const { data: admin } = await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!admin) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const list = $("providerApplications");
+  list.textContent = "جارٍ تحميل طلبات مقدمي الخدمة...";
+  const { data, error } = await supabase.from("provider_applications")
+    .select("id,provider_type,display_name,professional_title,phone,governorate,city,area,address,bio,status,created_at,specialty_id,specialties(name_ar)")
+    .in("status", ["pending","needs_info"]).order("created_at");
+  if (error) { list.textContent = "تعذر تحميل الطلبات. راجع صلاحيات الإدارة."; return; }
+  if (!data?.length) { list.textContent = "لا توجد طلبات جديدة للمراجعة."; return; }
+  list.innerHTML = data.map(a => `
+    <article class="doctor-card">
+      <h3>${escapeHtml(a.display_name)} — ${a.provider_type === "doctor" ? "طبيب" : "منشأة طبية"}</h3>
+      <p>${escapeHtml([a.professional_title,a.specialties?.name_ar].filter(Boolean).join(" • "))}</p>
+      <p>${escapeHtml([a.phone,a.governorate,a.city,a.area,a.address].filter(Boolean).join(" — "))}</p>
+      <p>${escapeHtml(a.bio || "")}</p>
+      <p class="muted">تاريخ التسجيل: ${escapeHtml(formatDate(a.created_at))}</p>
+      <button class="primary approve-provider" data-id="${escapeHtml(a.id)}" type="button">اعتماد ونشر بعد التحقق</button>
+      <button class="auth-secondary reject-provider" data-id="${escapeHtml(a.id)}" type="button">رفض الطلب</button>
+      <p class="booking-feedback" aria-live="polite"></p>
+    </article>`).join("");
+  list.querySelectorAll(".approve-provider").forEach(button => button.addEventListener("click", () => approveProvider(button.dataset.id, button)));
+  list.querySelectorAll(".reject-provider").forEach(button => button.addEventListener("click", () => rejectProvider(button.dataset.id, button)));
+}
+async function approveProvider(id, button) {
+  const card = button.closest("article");
+  const feedback = card.querySelector(".booking-feedback");
+  button.disabled = true;
+  const { data: a, error: readError } = await supabase.from("provider_applications").select("*").eq("id", id).single();
+  if (readError || !a) { feedback.textContent = "تعذر قراءة الطلب."; button.disabled = false; return; }
+  let publishError = null;
+  if (a.provider_type === "doctor") {
+    const { data: doctor, error } = await supabase.from("doctors").insert({
+      user_id: a.user_id, full_name: a.display_name, professional_title: a.professional_title || "طبيب",
+      governorate: a.governorate, city: a.city, phone_public: a.phone, bio: a.bio,
+      is_active: true, license_verified: true
+    }).select("id").single();
+    publishError = error;
+    if (!error && a.specialty_id) {
+      const { error: specialtyError } = await supabase.from("doctor_specialties").insert({ doctor_id: doctor.id, specialty_id: a.specialty_id });
+      publishError = specialtyError;
+    }
+  } else {
+    const { error } = await supabase.from("clinics").insert({
+      owner_user_id: a.user_id, name: a.display_name, slug: "provider-" + a.id.slice(0,8),
+      address: a.address, city: [a.city,a.area].filter(Boolean).join(" - "), phone: a.phone,
+      is_active: true, is_verified: true
+    });
+    publishError = error;
+  }
+  if (publishError) { feedback.textContent = "لم يتم النشر: " + publishError.message; button.disabled = false; return; }
+  const { error: updateError } = await supabase.from("provider_applications").update({status:"approved",reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
+  if (updateError) { feedback.textContent = "تم إنشاء الملف لكن تعذر تحديث حالة الطلب؛ راجع السجل الإداري."; button.disabled = false; return; }
+  feedback.textContent = "تم اعتماد الملف ونشره.";
+  await loadAdminDashboard(currentUser);
+  await loadDoctors();
+}
+async function rejectProvider(id, button) {
+  button.disabled = true;
+  const { error } = await supabase.from("provider_applications").update({status:"rejected",reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
+  if (error) { button.closest("article").querySelector(".booking-feedback").textContent = "تعذر تحديث حالة الطلب."; button.disabled = false; return; }
+  await loadAdminDashboard(currentUser);
+}
+$("providerType").addEventListener("change", () => {
+  $("providerProfessionalTitleWrap").hidden = $("providerType").value !== "doctor";
+  $("providerSpecialtyWrap").hidden = $("providerType").value !== "doctor";
+  $("providerSpecialty").required = $("providerType").value === "doctor";
+});
+$("providerApplicationForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const feedback = $("providerApplyFeedback");
+  if (!currentUser) { feedback.textContent = "سجّل الدخول أولًا لتقديم طلب الانضمام."; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
+  const f = event.currentTarget, button = f.querySelector("button[type=submit]");
+  button.disabled = true;
+  const payload = {
+    user_id: currentUser.id, provider_type: f.elements.providerType.value,
+    display_name: f.elements.displayName.value.trim(),
+    professional_title: f.elements.professionalTitle.value.trim() || null,
+    specialty_id: f.elements.specialtyId.value || null,
+    phone: f.elements.phone.value.trim(), governorate: f.elements.governorate.value.trim(),
+    city: f.elements.city.value.trim() || null, area: f.elements.area.value.trim() || null,
+    address: f.elements.address.value.trim(), bio: f.elements.bio.value.trim() || null
+  };
+  const { error } = await supabase.from("provider_applications").insert(payload);
+  feedback.textContent = error
+    ? (error.code === "23505" ? "لديك طلب تسجيل سابق بالفعل. تواصل مع إدارة المنصة لمتابعته." : "تعذر إرسال الطلب. راجع البيانات وحاول مرة أخرى.")
+    : "تم استلام طلبك بنجاح. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده.";
+  if (!error) f.reset();
+  button.disabled = false;
+  $("providerType").dispatchEvent(new Event("change"));
 });
 
 const { data: { session } } = await supabase.auth.getSession();
