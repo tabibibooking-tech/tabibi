@@ -101,7 +101,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
     <p>نعمل على تجهيز دليل يسهّل وصول المرضى إلى بيانات العيادات ومواعيدها. سيتم فتح تسجيل الأطباء والعيادات بعد استكمال إجراءات التحقق والتواصل.</p>
     <span class="soon">تسجيل مقدمي الخدمة — قريبًا</span>
   </section>
-  <section class="directory-panel" id="providerApply">
+  <section class="directory-panel" id="patientBookings" hidden>
+  <h2>طلبات الحجز الخاصة بي</h2><p class="intro">تابع حالة طلباتك وألغِ الطلب المعلق عند الحاجة.</p>
+  <div id="patientBookingList" class="doctor-list"></div>
+</section>
+<section class="directory-panel" id="doctorPortal" hidden>
+  <h2>لوحة الطبيب</h2><p class="intro">إدارة المواعيد المتاحة ومراجعة طلبات المرضى.</p>
+  <form id="slotCreateForm" class="auth-fields">
+    <div><label for="slotStartsAt">بداية الموعد</label><input id="slotStartsAt" name="startsAt" type="datetime-local" required></div>
+    <div><label for="slotEndsAt">نهاية الموعد</label><input id="slotEndsAt" name="endsAt" type="datetime-local" required></div>
+    <button class="primary" type="submit">إضافة موعد متاح</button>
+  </form><p id="slotCreateFeedback" aria-live="polite"></p>
+  <h3>طلبات المرضى</h3><div id="doctorBookingList" class="doctor-list"></div>
+</section>
+<section class="directory-panel" id="providerApply">
     <h2>انضم كطبيب أو منشأة طبية</h2>
     <p class="intro">قدّم بياناتك الأساسية. لن يظهر الملف للجمهور إلا بعد مراجعة البيانات والتحقق من الترخيص.</p>
     <form id="providerApplicationForm" class="auth-fields">
