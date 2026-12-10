@@ -38,3 +38,27 @@ Never grant this role to an applicant or an unverified third party. Never place 
 - A booking request is pending until the provider confirms it; do not represent it as a confirmed appointment.
 - Pharmacy participation is a separate direct-call directory. No stock, ordering, pharmacy dashboard, or online payment is enabled.
 - Do not enter real patient data during tests; use synthetic test accounts.
+
+## December 10 update: license review is now enforced
+
+Before using the review panel, run
+`supabase/migrations/202612100001_provider_licensing_and_applicant_status.sql` in the SQL Editor.
+It adds the license columns, creates the private `provider-licenses` storage bucket, and installs
+the two database functions the panel now calls.
+
+What the panel does now:
+
+- Shows a count of pending applications at the top, refreshed every minute while the page is open.
+- Every doctor, clinic or hospital application shows the submitted license number and a button that
+  opens the uploaded license photo (a 5-minute signed link, so it is not public).
+- **Approve is blocked until you tick "I reviewed the license photo".** Approval then runs
+  `review_provider_application` in the database, which refuses to publish an application with no
+  license number and records who checked it and when.
+- **Reject asks for a reason.** The applicant reads it on the status page.
+- A second panel reviews **pharmacy registrations**: same license check, then activate or reject.
+  Activating is what makes a pharmacy visible in the public directory.
+
+Applicants follow their own application at `status.html`. They see pending, approved, rejected or
+needs-info, the note you wrote, and a button to correct and resubmit a rejected application.
+
+Email alerts are optional and need your own email provider key; see `README-FIXES.md` step 6.

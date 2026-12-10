@@ -75,3 +75,18 @@ GitHub Pages hosting is free for a public repository subject to GitHub's current
 - Booking status transitions are enforced in the database. The RPC runs as invoker; a trigger guard prevents changes to booking details, and a trigger-only function releases a slot after a valid cancellation.
 - Added Arabic `privacy.html` and `terms.html` pages and linked them from the homepage. Both are initial drafts and need legal review before public launch.
 - Removed the duplicate Jekyll Pages workflow so only the static-site deployment workflow remains.
+
+## December 10 update: provider licensing and applicant status
+
+- New migration `supabase/migrations/202612100001_provider_licensing_and_applicant_status.sql`:
+  license number and license document columns, a private `provider-licenses` storage bucket with
+  per-account folders, applicant read/resubmit policies, the `review_provider_application` and
+  `review_pharmacy` functions, and a rebuild of the `availability_slots` read policies.
+- The old `availability_slots` policy referenced `booking_requests`, which `anon` may not read, so
+  logged-out visitors received `permission denied for table booking_requests` and saw no slots.
+  The rebuilt policies no longer reference that table.
+- Publishing a listing now happens inside a `security definer` function that requires an admin role
+  and a license number, so the site can no longer set `license_verified` from the browser.
+- Pharmacy approval moved from the table editor into the admin panel (`review_pharmacy`).
+- Applicants read their own application at `status.html`.
+- Email confirmation is still a Supabase Auth setting; see `README-FIXES.md` for the one-click choice.

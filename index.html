@@ -6,15 +6,17 @@
 <meta name="description" content="طبيبي بوكينج — منصة مصرية قيد الإطلاق تساعدك على العثور على التخصص الطبي المناسب والاستعداد لحجز موعد بسهولة.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0b3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3d2e'/%3E%3Cpath d='M27 13h10v14h14v10H37v14H27V37H13V27h14z' fill='%23d4af37'/%3E%3C/svg%3E">
 <title>طبيبي بوكينج | دليلك للوصول إلى الرعاية الطبية</title>
 <style>
 :root{--green:#0b3d2e;--green2:#145b43;--gold:#d4af37;--cream:#f5f5ef;--ink:#18251f;--muted:#64736b;--white:#fff;--line:#e4e9e3}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
-a{color:inherit}header{background:linear-gradient(135deg,var(--green),#092d23);color:white;padding:22px 20px 76px;text-align:center}
+a{color:inherit}header{background:linear-gradient(135deg,var(--green),#092d23);color:white;padding:22px 20px 34px;text-align:center}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:28px;letter-spacing:-.5px}.mark{width:42px;height:42px;border-radius:13px;background:var(--gold);color:var(--green);display:grid;place-items:center;font-size:26px}
 header p{max-width:650px;margin:12px auto 0;color:#e0ebe5;font-size:16px}
-main{max-width:1000px;margin:auto;padding:0 18px 45px}.search{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px #0b3d2e12;margin:-42px auto 25px;position:relative}
+main{max-width:1000px;margin:auto;padding:0 18px 45px}.search{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px #0b3d2e12;margin:0 auto 25px;position:relative}
 .search label{display:block;font-weight:800;margin-bottom:9px}.searchrow{display:flex;gap:9px}.search input{min-width:0;flex:1;border:1px solid #d9e1da;border-radius:11px;padding:13px;font:inherit}.search button,.primary{border:0;border-radius:11px;background:var(--gold);color:#1e2d24;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}
+.primary:disabled,.auth-secondary:disabled{opacity:.55;cursor:not-allowed}
 .notice{background:#fff8df;border:1px solid #f0dfaa;border-radius:13px;padding:13px 15px;color:#5e4a16;font-size:14px;margin:18px 0 30px}
 h1,h2,h3{line-height:1.3}h2{font-size:25px;margin:0 0 10px}.intro{color:var(--muted);margin:0 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.specialty{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:center}.specialty .emoji{font-size:29px}.specialty h3{margin:5px 0;font-size:17px}.specialty p{margin:0;color:var(--muted);font-size:13px}
@@ -22,6 +24,49 @@ h1,h2,h3{line-height:1.3}h2{font-size:25px;margin:0 0 10px}.intro{color:var(--mu
 .join{background:var(--green);color:white;border-radius:20px;padding:25px;margin-top:28px}.join p{color:#e0ebe5;margin:8px 0 0}.join .soon{display:inline-block;margin-top:14px;border:1px solid #8ca99b;border-radius:999px;padding:5px 12px;font-size:13px;color:#f5e6b4}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;border-top:1px solid var(--line)}
 @media(max-width:560px){.searchrow{flex-direction:column}.search button{width:100%}.brand{font-size:25px}}
+
+.auth-panel,.directory-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:24px 0}
+.auth-tabs{display:flex;gap:8px;margin:12px 0}.auth-tabs button{border:1px solid var(--line);background:#f7f8f5;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer}.auth-tabs button.active{background:var(--green);color:white}
+.auth-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.auth-panel input,.slot-area input,.slot-area select,.slot-area textarea,.directory-search input{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:11px;font:inherit;margin:5px 0 10px}
+.auth-fields label{display:block;font-weight:700;font-size:14px}
+.auth-fields input,.auth-fields select,.auth-fields textarea{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:11px;font:inherit;margin:5px 0 10px;background:#fff}
+.auth-fields input[type=file]{padding:9px;background:#f7f8f5}
+.auth-fields input[type=checkbox]{width:auto;margin:4px 0 0;flex:0 0 auto}
+.auth-panel label,.slot-area label{display:block;font-weight:700;font-size:14px}.auth-secondary{background:#eef3ef;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}
+.doctor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}.doctor-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}
+.doctor-card h3{margin:0;font-size:18px}.doctor-card p{margin:7px 0;color:var(--muted);font-size:14px}.doctor-card-head{display:flex;align-items:center;gap:10px}
+.doctor-avatar{width:42px;height:42px;border-radius:13px;background:#e5eee8;color:var(--green);display:grid;place-items:center;font-size:23px}
+.doctor-card .fee{font-weight:800;color:var(--green)}.slot-area{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.slot-area .primary{width:100%;margin-top:5px}
+.empty-state{padding:20px;border:1px dashed #cbd8ce;border-radius:14px;text-align:center}.directory-search{display:flex;gap:8px}.directory-search input{flex:1;min-width:0}
+#appStatus{font-size:13px;margin:10px 0}[hidden]{display:none!important}
+@media(max-width:560px){.directory-search{flex-direction:column}.directory-search button{width:100%}}
+
+/* login gate, license fields and admin review */
+.auth-gate{background:#fff8df;border:1px solid #f0dfaa;border-radius:13px;padding:14px 16px;margin:0 0 16px;color:#5e4a16;font-size:14px}
+.auth-gate p{margin:0 0 10px}
+.auth-gate-actions{display:flex;gap:9px;flex-wrap:wrap}
+.auth-gate-actions button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+.auth-gate-actions .primary{background:var(--gold);color:#1e2d24}
+.auth-gate-actions .auth-secondary{background:#fff}
+.signed-in{background:#eef3ef;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--green)}
+.linklike{background:none;border:0;color:var(--green);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.field-hint{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:2px}
+.is-locked{opacity:.6}
+.file-preview{margin-top:6px;font-size:13px;color:var(--green);word-break:break-word}
+.wide{grid-column:1/-1}
+.check{display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.6}
+.admin-badge{margin:6px 0 14px;font-size:14px;font-weight:800;color:var(--green);background:#eef3ef;border:1px solid var(--line);border-radius:11px;padding:9px 13px}
+.admin-badge.is-new{background:#fff3d6;border-color:#e9d49a;color:#6b5310}
+.license-line{background:#f6f8f5;border:1px dashed #b9cdc1;border-radius:11px;padding:10px 12px;font-size:14px;margin:8px 0;word-break:break-word}
+.license-line strong{color:var(--green)}
+.doc-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.doc-row button{border:1px solid var(--line);background:#eef3ef;color:var(--green);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.doc-missing{color:#a12b2b;font-weight:700;font-size:14px}
+.reject-box{margin-top:10px}
+.reject-box textarea{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:9px;font:inherit;min-height:66px}
+.status-chip{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800}
+.status-pending{background:#fff3d6;color:#6b5310}.status-approved{background:#e3f2e7;color:#0b6b34}.status-rejected{background:#fbe6e6;color:#a12b2b}.status-needs_info{background:#e8eefb;color:#28457f}
 </style>
 </head>
 <body>
@@ -29,7 +74,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <div class="brand"><span class="mark">✚</span><span>طبيبي <small style="font-size:13px;color:#e6d28a">TABIBI BOOKING</small></span></div>
   <p>طريق أوضح للعثور على التخصص الطبي المناسب — وتجربة حجز أسهل، من مكان واحد.</p>
 </header>
-<nav aria-label="انضمام مقدمي الخدمة" style="max-width:1000px;margin:16px auto;padding:0 18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a href="./doctors.html" style="display:inline-block;background:#d4af37;color:#18251f;padding:11px 18px;border-radius:11px;text-decoration:none;font-weight:800">للأطباء والعيادات: انضم إلينا</a><a href="./pharmacies.html" style="display:inline-block;background:#0b3d2e;color:#fff;padding:11px 18px;border-radius:11px;text-decoration:none;font-weight:800">للصيدليات: سجّل صيدليتك</a></nav>
+<nav aria-label="انضمام مقدمي الخدمة" style="max-width:1000px;margin:16px auto;padding:0 18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a href="./doctors.html" style="display:inline-block;background:#d4af37;color:#18251f;padding:11px 18px;border-radius:11px;text-decoration:none;font-weight:800">للأطباء والعيادات: انضم إلينا</a><a href="./pharmacies.html" style="display:inline-block;background:#0b3d2e;color:#fff;padding:11px 18px;border-radius:11px;text-decoration:none;font-weight:800">للصيدليات: سجّل صيدليتك</a><a href="./status.html" style="display:inline-block;background:#fff;border:1px solid #0b3d2e;color:#0b3d2e;padding:10px 18px;border-radius:11px;text-decoration:none;font-weight:800">حالة طلبك</a></nav>
 <main>
   <section class="search" aria-label="البحث عن تخصص">
     <label for="specialtySearch">بتدور على تخصص طبي معين؟</label>
@@ -42,31 +87,35 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 
   <div class="notice"><strong>إطلاق تجريبي قريبًا:</strong> نجهّز دليل الأطباء ووسائل الحجز بعد مراجعة بيانات العيادات. لن نعرض أسماء أو تقييمات أو أسعار غير موثقة.</div>
 
-
-<style>
-.auth-panel,.directory-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:24px 0}
-.auth-tabs{display:flex;gap:8px;margin:12px 0}.auth-tabs button{border:1px solid var(--line);background:#f7f8f5;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer}.auth-tabs button.active{background:var(--green);color:white}
-.auth-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.auth-panel input,.slot-area input,.slot-area select,.slot-area textarea,.directory-search input{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:11px;font:inherit;margin:5px 0 10px}
-.auth-panel label,.slot-area label{display:block;font-weight:700;font-size:14px}.auth-secondary{background:#eef3ef;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}
-.doctor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}.doctor-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}
-.doctor-card h3{margin:0;font-size:18px}.doctor-card p{margin:7px 0;color:var(--muted);font-size:14px}.doctor-card-head{display:flex;align-items:center;gap:10px}
-.doctor-avatar{width:42px;height:42px;border-radius:13px;background:#e5eee8;color:var(--green);display:grid;place-items:center;font-size:23px}
-.doctor-card .fee{font-weight:800;color:var(--green)}.slot-area{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.slot-area .primary{width:100%;margin-top:5px}
-.empty-state{padding:20px;border:1px dashed #cbd8ce;border-radius:14px;text-align:center}.directory-search{display:flex;gap:8px}.directory-search input{flex:1;min-width:0}
-#appStatus{font-size:13px;margin:10px 0}[hidden]{display:none!important}
-@media(max-width:560px){.directory-search{flex-direction:column}.directory-search button{width:100%}}
-</style>
 <section class="auth-panel" id="authPanel">
-<h2>حسابك على طبيبي بوكينج</h2><p class="intro">أنشئ حسابًا أو سجّل الدخول لإرسال طلب حجز ومتابعته.</p>
+<h2>حسابك على طبيبي بوكينج</h2><p class="intro">أنشئ حسابًا أو سجّل الدخول لإرسال طلب حجز أو طلب انضمام ومتابعته.</p>
 <div class="auth-tabs"><button type="button" id="authModeLogin" class="active">تسجيل الدخول</button><button type="button" id="authModeSignup">حساب جديد</button></div>
 <form id="authForm">
 <div id="signupNameWrap" hidden><label for="authFullName">الاسم بالكامل</label><input id="authFullName" autocomplete="name" maxlength="120" placeholder="الاسم بالكامل"></div>
 <div class="auth-fields"><div><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div>
 <div><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل"></div></div>
 <button class="primary" id="authSubmit" type="submit">تسجيل الدخول</button></form>
-<div id="signedInPanel" hidden><p>تم تسجيل الدخول بالبريد: <strong id="signedInEmail"></strong></p><button type="button" class="auth-secondary" id="signOut">تسجيل الخروج</button></div>
+<div id="signedInPanel" hidden><p>تم تسجيل الدخول بالبريد: <strong id="signedInEmail" dir="ltr"></strong></p><button type="button" class="auth-secondary" id="signOut">تسجيل الخروج</button></div>
+<div id="confirmNotice" class="auth-gate" hidden>
+  <p><strong>اتفضل خطوة واحدة كمان:</strong> بعتنا رابط تأكيد على <strong id="confirmEmail" dir="ltr"></strong>. افتح بريدك واضغط الرابط، وبعدها ارجع هنا وسجّل الدخول. لو الرسالة مش موجودة، ابعت الرابط تاني.</p>
+  <div class="auth-gate-actions"><button type="button" class="auth-secondary" id="resendConfirm">ابعت رابط التأكيد تاني</button></div>
+  <p id="resendFeedback" class="field-hint" aria-live="polite"></p>
+</div>
 <p id="appStatus" aria-live="polite"></p></section>
+
+<section class="directory-panel" id="adminReview" hidden>
+  <h2>مراجعة طلبات مقدمي الخدمة</h2>
+  <p class="intro">اعتمد الطلب فقط بعد التحقق المستقل من هوية مقدم الخدمة وترخيصه. الاعتماد متاح بعد ما تعلّم إنك راجعت رقم الترخيص وصورته.</p>
+  <p id="adminBadge" class="admin-badge" aria-live="polite" hidden></p>
+  <div id="providerApplications" class="doctor-list"></div>
+</section>
+
+<section class="directory-panel" id="pharmacyReview" hidden>
+  <h2>مراجعة طلبات الصيدليات</h2>
+  <p class="intro">اتأكد من رقم ترخيص الصيدلية وصورة الترخيص قبل التفعيل. الصيدلية مش بتظهر للجمهور غير بعد التفعيل من هنا.</p>
+  <div id="pharmacyApplications" class="doctor-list"></div>
+</section>
+
 <section class="directory-panel" id="doctorDirectory">
 <h2>دليل الأطباء المتاحين</h2><p class="intro">تظهر هنا ملفات الأطباء التي تم تفعيلها والتحقق من بياناتها فقط.</p>
 <div class="directory-search"><input id="doctorSearch" type="search" placeholder="ابحث بالاسم أو التخصص أو المدينة"><button class="primary" id="doctorSearchBtn" type="button">بحث</button></div>
@@ -98,10 +147,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   </section>
 
   <section class="join">
-    <h2>هل أنت طبيب أو تدير عيادة؟</h2>
-    <p>يمكنك تقديم طلب تسجيل الطبيب أو العيادة من النموذج أدناه. تظل البيانات مخفية عن الجمهور حتى مراجعتها والتحقق من الترخيص واعتمادها.</p>
+    <h2>هل أنت طبيب أو تدير عيادة أو مستشفى؟</h2>
+    <p>يمكنك تقديم طلب تسجيل من النموذج أدناه. تظل البيانات مخفية عن الجمهور حتى مراجعتها والتحقق من الترخيص واعتمادها.</p>
     <span class="soon">تقديم طلب التسجيل متاح — النشر بعد التحقق</span>
   </section>
+
   <section class="directory-panel" id="patientBookings" hidden>
   <h2>طلبات الحجز الخاصة بي</h2><p class="intro">تابع حالة طلباتك وألغِ الطلب المعلق عند الحاجة.</p>
   <div id="patientBookingList" class="doctor-list"></div>
@@ -115,14 +165,27 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   </form><p id="slotCreateFeedback" aria-live="polite"></p>
   <h3>طلبات المرضى</h3><div id="doctorBookingList" class="doctor-list"></div>
 </section>
+
 <section class="directory-panel" id="providerApply">
-    <h2>انضم كطبيب أو منشأة طبية</h2>
-    <p class="intro">قدّم بياناتك الأساسية. لن يظهر الملف للجمهور إلا بعد مراجعة البيانات والتحقق من الترخيص.</p>
+    <h2>انضم كطبيب أو عيادة أو مستشفى</h2>
+    <p class="intro">قدّم بياناتك الأساسية ورقم ترخيصك وصورة الترخيص. لن يظهر الملف للجمهور إلا بعد مراجعة البيانات والتحقق من الترخيص.</p>
+
+    <div class="auth-gate" id="providerAuthGate">
+      <p><strong>قبل ما تبدأ:</strong> الطلب بيتربط بحسابك عشان تقدر تتابع حالته. سجّل دخولك أو اعمل حساب جديد، وبعدها النموذج بيتفتح تلقائيًا.</p>
+      <div class="auth-gate-actions">
+        <button type="button" class="primary" id="gateLoginBtn">تسجيل الدخول</button>
+        <button type="button" class="auth-secondary" id="gateSignupBtn">إنشاء حساب جديد</button>
+      </div>
+    </div>
+    <p class="signed-in" id="providerSignedIn" hidden>مسجّل دخول بـ <strong id="providerSignedInEmail" dir="ltr"></strong> — <button type="button" class="linklike" id="providerSignOut">تغيير الحساب</button></p>
+
     <form id="providerApplicationForm" class="auth-fields">
-      <div><label for="providerType">نوع مقدم الخدمة</label><select id="providerType" name="providerType" required><option value="doctor">طبيب</option><option value="clinic">عيادة / مركز طبي</option></select></div>
+      <div><label for="providerType">نوع مقدم الخدمة</label><select id="providerType" name="providerType" required><option value="doctor">طبيب</option><option value="clinic">عيادة / مركز طبي</option><option value="hospital">مستشفى</option></select></div>
       <div><label for="providerDisplayName">الاسم المهني أو اسم المنشأة</label><input id="providerDisplayName" name="displayName" required maxlength="160"></div>
       <div id="providerProfessionalTitleWrap"><label for="providerProfessionalTitle">الدرجة أو المسمى المهني</label><input id="providerProfessionalTitle" name="professionalTitle" maxlength="120" placeholder="مثال: أخصائي"></div>
       <div id="providerSpecialtyWrap"><label for="providerSpecialty">التخصص</label><select id="providerSpecialty" name="specialtyId"><option value="">جارٍ تحميل التخصصات...</option></select></div>
+      <div><label for="providerLicenseNumber" id="providerLicenseLabel">رقم ترخيص مزاولة المهنة</label><input id="providerLicenseNumber" name="licenseNumber" required maxlength="60" placeholder="مثال: 123456"><small class="field-hint" id="providerLicenseHint">رقم القيد في نقابة الأطباء أو رقم ترخيص وزارة الصحة، كما هو مكتوب في الترخيص.</small></div>
+      <div><label for="providerLicenseFile">صورة الترخيص</label><input id="providerLicenseFile" name="licenseFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small class="field-hint">JPG أو PNG أو PDF، أقل من 5 ميجا. صورة واضحة للصفحة اللي فيها الرقم.</small><div class="file-preview" id="providerFilePreview" hidden></div></div>
       <div><label for="providerPhone">رقم التواصل المهني</label><input id="providerPhone" name="phone" type="tel" required maxlength="30"></div>
       <div><label for="providerGovernorate">المحافظة</label><input id="providerGovernorate" name="governorate" required maxlength="100"></div>
       <div><label for="providerCity">المدينة / المركز</label><input id="providerCity" name="city" maxlength="100"></div>
@@ -132,15 +195,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
       <button class="primary" type="submit">إرسال طلب الانضمام</button>
     </form>
     <p id="providerApplyFeedback" aria-live="polite"></p>
+    <p class="field-hint">بعد الإرسال تقدر تتابع حالة الطلب من <a href="./status.html">صفحة حالة الطلب</a>.</p>
   </section>
-  <section class="directory-panel" id="adminReview" hidden>
-    <h2>مراجعة طلبات مقدمي الخدمة</h2>
-    <p class="intro">اعتمد الطلب فقط بعد التحقق المستقل من هوية مقدم الخدمة وترخيصه.</p>
-    <div id="providerApplications" class="doctor-list"></div>
-  </section>
+
 </main>
 
-<section class="directory-panel" id="pharmacyService">
+<section class="directory-panel" id="pharmacyService" style="max-width:1000px;margin:0 auto 30px">
   <h2>اطلب دواءك حسب منطقتك</h2>
   <p class="intro">اكتب اسم الدواء وحدد منطقتك لعرض الصيدليات المشاركة والتواصل معها مباشرة. الخدمة مجانية للجمهور.</p>
   <div class="directory-search">
@@ -151,20 +211,35 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <div id="pharmacyResults" class="doctor-list" aria-live="polite"><p>جارٍ تحميل الصيدليات المشاركة...</p></div>
   <div class="notice">الموقع دليل للتواصل فقط؛ كتابة اسم الدواء لا تعني التحقق من توافره أو سعره. اتصل بالصيدلية للتأكد. صرف الأدوية، خصوصًا التي تتطلب وصفة، يخضع للقواعد القانونية ومراجعة الصيدلي.</div>
   <h3>هل تدير صيدلية؟</h3>
-  <p>سجّل اسم الصيدلية ورقم الهاتف والعنوان والمنطقة فقط. بعد التحقق والتفعيل تظهر بيانات الاتصال للجمهور. أول 3 أشهر مجانية، ثم الاشتراك المستهدف 100 جنيه شهريًا.</p>
+  <p>سجّل اسم الصيدلية ورقم الهاتف والعنوان والمنطقة ورقم الترخيص. بعد التحقق والتفعيل تظهر بيانات الاتصال للجمهور. أول 3 أشهر مجانية، ثم الاشتراك المستهدف 100 جنيه شهريًا.</p>
+
+  <div class="auth-gate" id="pharmacyAuthGate">
+    <p><strong>قبل ما تسجّل:</strong> لازم حساب على الموقع. سجّل دخولك أو اعمل حساب جديد، وبعدها زر التسجيل بيتفتح.</p>
+    <div class="auth-gate-actions">
+      <button type="button" class="primary" id="pharmacyGateLoginBtn">تسجيل الدخول</button>
+      <button type="button" class="auth-secondary" id="pharmacyGateSignupBtn">إنشاء حساب جديد</button>
+    </div>
+  </div>
+  <p class="signed-in" id="pharmacySignedIn" hidden>مسجّل دخول بـ <strong id="pharmacySignedInEmail" dir="ltr"></strong></p>
+
   <form id="pharmacyJoinForm" class="auth-fields">
-    <div><label>اسم الصيدلية</label><input name="name" required maxlength="160"></div>
-    <div><label>رقم الهاتف</label><input name="phone" required maxlength="30" type="tel"></div>
-    <div><label>المحافظة</label><input name="governorate" required maxlength="100"></div>
-    <div><label>المدينة / المركز</label><input name="city" maxlength="100"></div>
-    <div><label>المنطقة</label><input name="area" required maxlength="120"></div>
-    <div><label>العنوان بالتفصيل</label><input name="address" required maxlength="240"></div>
+    <div><label for="pharmacyName">اسم الصيدلية</label><input id="pharmacyName" name="name" required maxlength="160"></div>
+    <div><label for="pharmacyPhone">رقم الهاتف</label><input id="pharmacyPhone" name="phone" required maxlength="30" type="tel"></div>
+    <div><label for="pharmacyGovernorate">المحافظة</label><input id="pharmacyGovernorate" name="governorate" required maxlength="100"></div>
+    <div><label for="pharmacyCity">المدينة / المركز</label><input id="pharmacyCity" name="city" maxlength="100"></div>
+    <div><label for="pharmacyArea">المنطقة</label><input id="pharmacyAreaInput" name="area" required maxlength="120"></div>
+    <div><label for="pharmacyAddress">العنوان بالتفصيل</label><input id="pharmacyAddress" name="address" required maxlength="240"></div>
+    <div><label for="pharmacyLicenseNumber">رقم ترخيص الصيدلية</label><input id="pharmacyLicenseNumber" name="licenseNumber" required maxlength="60" placeholder="الرقم اللي في رخصة الصيدلية"><small class="field-hint">الرقم كما هو مكتوب في رخصة الصيدلية الصادرة من وزارة الصحة أو النقابة.</small></div>
+    <div><label for="pharmacyPermitFile">صورة رخصة الصيدلية</label><input id="pharmacyPermitFile" name="permitFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small class="field-hint">اختياري، لكنها بتسرّع المراجعة. JPG أو PNG أو PDF، أقل من 5 ميجا.</small><div class="file-preview" id="pharmacyFilePreview" hidden></div></div>
+    <div class="wide"><label class="check"><input type="checkbox" id="pharmacyPermitConfirmed" name="permitConfirmed" required> <span>أقر بأن الصيدلية مرخصة وتعمل فعلاً، وأن رقم الترخيص صحيح، وأن الصيدلي المسؤول على علم بهذا التسجيل.</span></label></div>
     <button class="primary" type="submit">تسجيل الصيدلية للمراجعة</button>
   </form>
   <p id="pharmacyJoinFeedback" aria-live="polite"></p>
+  <p class="field-hint">بعد الإرسال تقدر تتابع حالة التسجيل من <a href="./status.html">صفحة حالة الطلب</a>.</p>
 </section>
 
-<footer>© 2026 طبيبي بوكينج TABIBI — المعلومات المنشورة لا تغني عن استشارة الطبيب، والمنصة ليست خدمة طوارئ.</footer><nav aria-label="روابط قانونية" style="text-align:center;padding:12px;background:#fff"><a href="./privacy.html">سياسة الخصوصية</a>　|　<a href="./terms.html">شروط الاستخدام</a></nav>
+<footer>© 2026 طبيبي بوكينج TABIBI — المعلومات المنشورة لا تغني عن استشارة الطبيب، والمنصة ليست خدمة طوارئ.</footer><nav aria-label="روابط قانونية" style="text-align:center;padding:12px;background:#fff"><a href="./privacy.html">سياسة الخصوصية</a>　|　<a href="./terms.html">شروط الاستخدام</a>　|　<a href="./status.html">حالة طلبك</a></nav>
+<noscript><p style="max-width:700px;margin:20px auto;padding:14px;background:#fff8df;border:1px solid #f0dfaa;border-radius:12px;text-align:center">الموقع محتاج تشغيل الجافاسكريبت في المتصفح عشان تقدر تسجّل أو تبعت طلب.</p></noscript>
 <script>
 const input=document.getElementById('specialtySearch');
 const result=document.getElementById('searchResult');
@@ -201,5 +276,6 @@ cards.forEach(card=>{
   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});
 });
 </script>
-<script type="module" src="./app.js"></script>\n</body>
+<script type="module" src="./app.js"></script>
+</body>
 </html>

@@ -1,54 +1,183 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-const supabase = createClient(
-  "https://tnesukfeodjxotflxmgf.supabase.co",
-  "sb_publishable_zfAzHhpVb64feh8b-DwtYA_UaVttGnN"
-);
+import {
+  supabase, escapeHtml, formatDate, normalizeLicenseNumber,
+  LICENSES_BUCKET, MAX_LICENSE_BYTES, ALLOWED_LICENSE_TYPES,
+  PROVIDER_TYPE_LABELS, APPLICATION_STATUS_LABELS
+} from "./sb.js";
 
 const $ = (id) => document.getElementById(id);
-const status = (message, isError = false) => {
+
+let authMode = "login";
+let currentUser = null;
+let adminBadgeTimer = null;
+
+function status(message, isError = false) {
   const el = $("appStatus");
   if (!el) return;
   el.textContent = message;
   el.style.color = isError ? "#a12b2b" : "#145b43";
-};
-let authMode = "login";
-let currentUser = null;
+}
 
-function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[c]);
+// Turns a Supabase error into something a non-technical person can act on.
+function dbErrorHint(error, fallback) {
+  const message = String(error?.message || "");
+  if (/column .* does not exist|schema cache/i.test(message)) {
+    return "السيرفر لسه محتاج تحديث قاعدة البيانات. اطلب من إدارة الموقع تشغيل ملف SQL الجديد (supabase/migrations/202612100001_provider_licensing_and_applicant_status.sql).";
+  }
+  if (/row-level security|permission denied/i.test(message)) {
+    return "الحساب مش مسموح له بالخطوة دي. تأكد إنك مسجّل دخول، أو كلّم إدارة الموقع.";
+  }
+  return fallback;
 }
-function formatDate(value) {
-  return new Intl.DateTimeFormat("ar-EG", {
-    weekday: "short", day: "numeric", month: "short",
-    hour: "numeric", minute: "2-digit"
-  }).format(new Date(value));
-}
+
+/* ------------------------------------------------------------------ *
+ * Auth: tabs, login gate in front of the join forms, confirmation help
+ * ------------------------------------------------------------------ */
+
 function setAuthMode(mode) {
   authMode = mode;
-  $("signupNameWrap").hidden = mode !== "signup";
-  $("authSubmit").textContent = mode === "signup" ? "إنشاء حساب" : "تسجيل الدخول";
-  $("authModeLogin").classList.toggle("active", mode === "login");
-  $("authModeSignup").classList.toggle("active", mode === "signup");
+  if ($("signupNameWrap")) $("signupNameWrap").hidden = mode !== "signup";
+  if ($("authSubmit")) $("authSubmit").textContent = mode === "signup" ? "إنشاء حساب" : "تسجيل الدخول";
+  if ($("authModeLogin")) $("authModeLogin").classList.toggle("active", mode === "login");
+  if ($("authModeSignup")) $("authModeSignup").classList.toggle("active", mode === "signup");
+  if ($("authPassword")) $("authPassword").setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
 }
+
+function scrollToAuth(mode = "login") {
+  setAuthMode(mode);
+  $("authPanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => $("authEmail")?.focus(), 400);
+}
+
+// The join forms are locked until there is a session, so nobody fills in ten
+// fields and only then finds out they have to sign in.
+function applyAuthGate(user) {
+  const gates = [
+    { form: $("providerApplicationForm"), gate: $("providerAuthGate"), note: $("providerSignedIn"), email: $("providerSignedInEmail"), lock: true },
+    { form: $("pharmacyJoinForm"), gate: $("pharmacyAuthGate"), note: $("pharmacySignedIn"), email: $("pharmacySignedInEmail"), lock: true }
+  ];
+  gates.forEach((item) => {
+    if (item.gate) item.gate.hidden = !!user;
+    if (item.note) item.note.hidden = !user;
+    if (item.email) item.email.textContent = user?.email || "";
+    if (!item.form || !item.lock) return;
+    item.form.querySelectorAll("input, select, textarea, button").forEach((el) => { el.disabled = !user; });
+    item.form.classList.toggle("is-locked", !user);
+  });
+}
+
 function renderSession(user) {
   currentUser = user;
-  $("authForm").hidden = !!user;
-  $("signedInPanel").hidden = !user;
-  $("signedInEmail").textContent = user?.email || "";
+  if ($("authForm")) $("authForm").hidden = !!user;
+  if ($("signedInPanel")) $("signedInPanel").hidden = !user;
+  if ($("signedInEmail")) $("signedInEmail").textContent = user?.email || "";
+  applyAuthGate(user);
   if (!user) {
-    $("adminReview").hidden = true;
-    $("patientBookings").hidden = true;
-    $("doctorPortal").hidden = true;
-  } else {
-    void loadAdminDashboard(user);
-    void loadUserPortals(user);
+    if ($("adminReview")) $("adminReview").hidden = true;
+    if ($("pharmacyReview")) $("pharmacyReview").hidden = true;
+    if ($("patientBookings")) $("patientBookings").hidden = true;
+    if ($("doctorPortal")) $("doctorPortal").hidden = true;
+    if (adminBadgeTimer) { clearInterval(adminBadgeTimer); adminBadgeTimer = null; }
+    return;
   }
+  void loadAdminDashboard(user);
+  void loadUserPortals(user);
 }
+
+function showConfirmNotice(email) {
+  if (!$("confirmNotice")) return;
+  $("confirmNotice").hidden = false;
+  if ($("confirmEmail")) $("confirmEmail").textContent = email;
+  if ($("resendFeedback")) $("resendFeedback").textContent = "";
+  const button = $("resendConfirm");
+  if (button) {
+    button.onclick = async () => {
+      button.disabled = true;
+      const { error } = await supabase.auth.resend({ type: "signup", email });
+      if ($("resendFeedback")) {
+        $("resendFeedback").textContent = error
+          ? "تعذر إرسال الرابط دلوقتي. جرّب بعد شوية أو راجع مجلد الرسائل غير المرغوب فيها."
+          : "بعتنا الرابط تاني. لو مش لاقيها، شوف مجلد الرسائل غير المرغوب فيها.";
+      }
+      button.disabled = false;
+    };
+  }
+  $("confirmNotice").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("authModeLogin")?.addEventListener("click", () => setAuthMode("login"));
+$("authModeSignup")?.addEventListener("click", () => setAuthMode("signup"));
+$("gateLoginBtn")?.addEventListener("click", () => scrollToAuth("login"));
+$("gateSignupBtn")?.addEventListener("click", () => scrollToAuth("signup"));
+$("pharmacyGateLoginBtn")?.addEventListener("click", () => scrollToAuth("login"));
+$("pharmacyGateSignupBtn")?.addEventListener("click", () => scrollToAuth("signup"));
+$("providerSignOut")?.addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  status("تم تسجيل الخروج.");
+});
+
+$("authForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  const button = $("authSubmit");
+  button.disabled = true;
+  if (authMode === "signup") {
+    const fullName = $("authFullName").value.trim();
+    if (fullName.length < 2) {
+      status("اكتب الاسم بالكامل.", true);
+      button.disabled = false;
+      return;
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email, password, options: { data: { full_name: fullName } }
+    });
+    if (error) {
+      status(error.message, true);
+    } else if (data.session) {
+      renderSession(data.user);
+      status("تم إنشاء الحساب وتسجيل الدخول. كمّل طلبك من النموذج.");
+      if ($("confirmNotice")) $("confirmNotice").hidden = true;
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      // Email confirmation is on: the applicant is not signed in yet.
+      status("تم إنشاء الحساب، وفاضل تأكيد البريد.");
+      showConfirmNotice(email);
+    }
+  } else {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (/confirm/i.test(error.message) || error.code === "email_not_confirmed") {
+        status("لازم تأكد بريدك الأول من الرسالة اللي بعتناها.", true);
+        showConfirmNotice(email);
+      } else {
+        status("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.", true);
+      }
+    } else {
+      renderSession(data.user);
+      status("تم تسجيل الدخول بنجاح.");
+      if ($("confirmNotice")) $("confirmNotice").hidden = true;
+      if (location.hash) {
+        const target = document.querySelector(location.hash);
+        if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+      }
+    }
+  }
+  button.disabled = false;
+});
+
+$("signOut")?.addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) status("تعذر تسجيل الخروج.", true);
+  else status("تم تسجيل الخروج.");
+});
+
+/* ------------------------------------------------------------------ *
+ * Doctor directory and slots
+ * ------------------------------------------------------------------ */
+
 async function loadDoctors() {
   const list = $("doctorResults");
+  if (!list) return;
   list.innerHTML = '<p class="muted">جارٍ تحميل الأطباء...</p>';
   const { data, error } = await supabase
     .from("doctors")
@@ -61,7 +190,7 @@ async function loadDoctors() {
     status("تعذر الاتصال بدليل الأطباء: " + error.message, true);
     return;
   }
-  const q = $("doctorSearch").value.trim().toLocaleLowerCase("ar");
+  const q = ($("doctorSearch")?.value || "").trim().toLocaleLowerCase("ar");
   const filtered = (data || []).filter((doctor) => {
     const specialties = (doctor.doctor_specialties || [])
       .map((item) => item.specialties?.name_ar || "").join(" ");
@@ -70,7 +199,7 @@ async function loadDoctors() {
     return !q || haystack.includes(q);
   });
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state"><strong>لا يوجد أطباء مدرجون حاليًا.</strong><p>لن نعرض بيانات تجريبية أو أسماء غير موثقة. سيتم ظهور الأطباء بعد إدخال بياناتهم والتحقق من تراخيصهم وتفعيل ملفاتهم.</p></div>';
+    list.innerHTML = '<div class="empty-state"><strong>لا يوجد أطباء مدرجون حاليًا.</strong><p>لن نعرض بيانات تجريبية أو أسماء غير موثقة. سيظهر الأطباء بعد إدخال بياناتهم والتحقق من تراخيصهم وتفعيل ملفاتهم.</p></div>';
     return;
   }
   list.innerHTML = "";
@@ -95,6 +224,7 @@ async function loadDoctors() {
     list.appendChild(card);
   });
 }
+
 async function loadSlots(doctor, card) {
   const area = card.querySelector(".slot-area");
   area.hidden = false;
@@ -114,6 +244,7 @@ async function loadSlots(doctor, card) {
     return;
   }
   area.innerHTML = `
+    ${currentUser ? "" : '<div class="auth-gate"><p>تقدر تشوف المواعيد المتاحة. عشان تبعت طلب حجز، سجّل دخولك الأول.</p><div class="auth-gate-actions"><button type="button" class="primary slot-auth">تسجيل الدخول</button></div></div>'}
     <label>اختر الموعد</label>
     <select class="slot-select">${data.map((slot) =>
       `<option value="${escapeHtml(slot.id)}">${escapeHtml(formatDate(slot.starts_at))}</option>`
@@ -123,11 +254,12 @@ async function loadSlots(doctor, card) {
     <label>ملاحظة اختيارية</label><textarea class="patient-note" maxlength="500" rows="2" placeholder="معلومة تساعد العيادة على تنظيم الموعد (بدون تفاصيل طبية حساسة)"></textarea>
     <button class="primary send-booking" type="button">إرسال طلب الحجز</button>
     <p class="booking-feedback" aria-live="polite"></p>`;
+  area.querySelector(".slot-auth")?.addEventListener("click", () => scrollToAuth("login"));
   area.querySelector(".send-booking").addEventListener("click", async () => {
     const feedback = area.querySelector(".booking-feedback");
     if (!currentUser) {
       feedback.textContent = "سجّل الدخول أولًا ثم أعد إرسال طلب الحجز.";
-      $("authPanel").scrollIntoView({ behavior: "smooth" });
+      $("authPanel")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
     const patientName = area.querySelector(".patient-name").value.trim();
@@ -163,50 +295,15 @@ async function loadSlots(doctor, card) {
     area.querySelector(".send-booking").disabled = true;
   });
 }
-$("authModeLogin").addEventListener("click", () => setAuthMode("login"));
-$("authModeSignup").addEventListener("click", () => setAuthMode("signup"));
-$("authForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-  const button = $("authSubmit");
-  button.disabled = true;
-  if (authMode === "signup") {
-    const fullName = $("authFullName").value.trim();
-    if (fullName.length < 2) {
-      status("اكتب الاسم بالكامل.", true);
-      button.disabled = false;
-      return;
-    }
-    const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName } }
-    });
-    if (error) status(error.message, true);
-    else if (data.session) {
-      renderSession(data.user);
-      status("تم إنشاء الحساب وتسجيل الدخول.");
-    } else {
-      status("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.");
-    }
-  } else {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) status("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.", true);
-    else {
-      renderSession(data.user);
-      status("تم تسجيل الدخول بنجاح.");
-    }
-  }
-  button.disabled = false;
-});
-$("signOut").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) status("تعذر تسجيل الخروج.", true);
-  else status("تم تسجيل الخروج.");
-});
-$("doctorSearchBtn").addEventListener("click", loadDoctors);
-$("doctorSearch").addEventListener("keydown", (event) => {
+
+$("doctorSearchBtn")?.addEventListener("click", loadDoctors);
+$("doctorSearch")?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") loadDoctors();
 });
+
+/* ------------------------------------------------------------------ *
+ * Pharmacy directory
+ * ------------------------------------------------------------------ */
 
 async function loadPharmacies() {
   const list = $("pharmacyResults");
@@ -215,10 +312,10 @@ async function loadPharmacies() {
     .select("id,name,phone,address,governorate,city,area")
     .eq("is_active", true).eq("is_verified", true).order("name");
   if (error) { list.textContent = "تعذر تحميل الصيدليات حاليًا."; return; }
-  const areaFilter = $("pharmacyArea").value.trim().toLocaleLowerCase("ar");
-  const medicineName = $("medicineSearch")?.value.trim() || "";
+  const areaFilter = ($("pharmacyArea")?.value || "").trim().toLocaleLowerCase("ar");
+  const medicineName = ($("medicineSearch")?.value || "").trim();
   const filtered = (data || []).filter(p => !areaFilter ||
-    [p.governorate,p.city,p.area,p.address].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(areaFilter));
+    [p.governorate, p.city, p.area, p.address].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(areaFilter));
   if (!filtered.length) {
     list.innerHTML = '<div class="empty-state">لا توجد صيدليات مشاركة موثقة في هذه المنطقة حتى الآن.</div>';
     return;
@@ -228,39 +325,471 @@ async function loadPharmacies() {
     return `
       <article class="doctor-card">
         <h3>${escapeHtml(p.name)}</h3>
-        <p>${escapeHtml([p.area,p.city,p.governorate].filter(Boolean).join("، "))}</p>
+        <p>${escapeHtml([p.area, p.city, p.governorate].filter(Boolean).join("، "))}</p>
         <p>${escapeHtml(p.address || "العنوان غير متاح")}</p>
         <p>${medicineName ? "اسأل عن: " + escapeHtml(medicineName) + " — " : ""}اتصل للتأكد من التوافر والسعر مباشرة.</p>
         ${phone ? `<a class="primary call-pharmacy" href="tel:${escapeHtml(phone)}">اتصل بالصيدلية: ${escapeHtml(p.phone)}</a>` : '<p>رقم الهاتف غير متاح حاليًا.</p>'}
       </article>`;
   }).join("");
 }
-$("pharmacyArea").addEventListener("input", loadPharmacies);
-$("pharmacySearchBtn").addEventListener("click", loadPharmacies);
-$("pharmacyJoinForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!currentUser) { status("أنشئ حسابًا أو سجّل الدخول أولًا لتسجيل الصيدلية.", true); $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
-  const f = e.currentTarget, b = f.querySelector("button");
-  b.disabled = true;
-  const { error } = await supabase.from("pharmacies").insert({
-    owner_user_id: currentUser.id, name: f.elements.name.value.trim(),
-    phone: f.elements.phone.value.trim(), address: f.elements.address.value.trim(),
-    governorate: f.elements.governorate.value.trim(), city: f.elements.city.value.trim() || null,
-    area: f.elements.area.value.trim()
+$("pharmacyArea")?.addEventListener("input", loadPharmacies);
+$("pharmacySearchBtn")?.addEventListener("click", loadPharmacies);
+
+/* ------------------------------------------------------------------ *
+ * License document upload (private bucket, one folder per account)
+ * ------------------------------------------------------------------ */
+
+function describeFile(inputId, previewId) {
+  const input = $(inputId), preview = $(previewId);
+  if (!input || !preview) return;
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    preview.hidden = !file;
+    preview.textContent = file
+      ? `الملف المختار: ${file.name} — ${(file.size / 1024 / 1024).toFixed(2)} ميجا`
+      : "";
   });
-  $("pharmacyJoinFeedback").textContent = error
-    ? "تعذر إرسال التسجيل. قد يكون الحساب مسجلًا بالفعل أو توجد بيانات ناقصة."
-    : "وصل طلب تسجيل الصيدلية للمراجعة. لن تظهر للجمهور قبل التحقق والتفعيل.";
-  if (!error) f.reset();
-  b.disabled = false;
+}
+
+function checkLicenseFile(file) {
+  if (!file) return "ارفع صورة واضحة للترخيص.";
+  if (file.size > MAX_LICENSE_BYTES) return "الملف أكبر من 5 ميجا. صوّر الترخيص بجودة أقل أو ابعته PDF أصغر.";
+  if (!ALLOWED_LICENSE_TYPES.includes(file.type)) return "نوع الملف غير مدعوم. استخدم JPG أو PNG أو PDF.";
+  return null;
+}
+
+async function uploadLicenseFile(user, file) {
+  const safeName = (file.name || "license").replace(/[^\w.\-]+/g, "_").slice(-60);
+  const path = `${user.id}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage
+    .from(LICENSES_BUCKET)
+    .upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+  if (error) return { path: null, error: error.message };
+  return { path, error: null };
+}
+
+async function openLicenseDocument(path, button) {
+  if (!path) return;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "جارٍ فتح الملف...";
+  const { data, error } = await supabase.storage.from(LICENSES_BUCKET).createSignedUrl(path, 300);
+  button.disabled = false;
+  button.textContent = label;
+  if (error || !data?.signedUrl) {
+    button.insertAdjacentHTML("afterend", '<span class="doc-missing"> تعذر فتح الملف. تأكد إن مساحة التخزين اتعملت (شوف خطوات التركيب).</span>');
+    return;
+  }
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+
+/* ------------------------------------------------------------------ *
+ * Provider application form
+ * ------------------------------------------------------------------ */
+
+function syncProviderTypeFields() {
+  const type = $("providerType")?.value || "doctor";
+  const isDoctor = type === "doctor";
+  if ($("providerProfessionalTitleWrap")) $("providerProfessionalTitleWrap").hidden = !isDoctor;
+  if ($("providerSpecialtyWrap")) $("providerSpecialtyWrap").hidden = !isDoctor;
+  if ($("providerSpecialty")) $("providerSpecialty").required = isDoctor;
+  const label = $("providerLicenseLabel"), hint = $("providerLicenseHint");
+  if (label) {
+    label.textContent = isDoctor ? "رقم ترخيص مزاولة المهنة"
+      : (type === "hospital" ? "رقم ترخيص المستشفى" : "رقم ترخيص المنشأة");
+  }
+  if (hint) {
+    hint.textContent = isDoctor
+      ? "رقم القيد في نقابة الأطباء أو رقم ترخيص وزارة الصحة، كما هو مكتوب في الترخيص."
+      : "رقم ترخيص وزارة الصحة للمنشأة، كما هو مكتوب في الترخيص.";
+  }
+}
+$("providerType")?.addEventListener("change", syncProviderTypeFields);
+
+async function loadProviderSpecialties() {
+  const select = $("providerSpecialty");
+  if (!select) return;
+  const { data, error } = await supabase.from("specialties").select("id,name_ar").eq("is_active", true).order("name_ar");
+  if (error) { if ($("providerApplyFeedback")) $("providerApplyFeedback").textContent = "تعذر تحميل التخصصات. يمكنك إعادة المحاولة لاحقًا."; return; }
+  select.innerHTML = '<option value="">اختر التخصص</option>' + (data || []).map(s =>
+    '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name_ar) + '</option>'
+  ).join("");
+}
+
+async function myProviderApplication() {
+  if (!currentUser) return null;
+  const { data, error } = await supabase.from("provider_applications")
+    .select("id,status,admin_note,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) return null;
+  return data?.[0] || null;
+}
+
+$("providerApplicationForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const feedback = $("providerApplyFeedback");
+  const form = event.currentTarget;
+  if (!currentUser) {
+    feedback.textContent = "سجّل دخولك الأول من أعلى الصفحة.";
+    $("providerAuthGate")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const type = form.elements.providerType.value;
+  const licenseNumber = normalizeLicenseNumber(form.elements.licenseNumber.value);
+  if (licenseNumber.length < 4) {
+    feedback.textContent = "اكتب رقم الترخيص كامل (4 حروف أو أرقام على الأقل) كما هو مكتوب في الترخيص.";
+    form.elements.licenseNumber.focus();
+    return;
+  }
+  const file = $("providerLicenseFile")?.files?.[0] || null;
+  const fileProblem = checkLicenseFile(file);
+  if (fileProblem) {
+    feedback.textContent = fileProblem;
+    $("providerLicenseFile")?.focus();
+    return;
+  }
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  feedback.textContent = "جارٍ رفع صورة الترخيص...";
+  const upload = await uploadLicenseFile(currentUser, file);
+
+  const payload = {
+    user_id: currentUser.id,
+    provider_type: type,
+    display_name: form.elements.displayName.value.trim(),
+    professional_title: type === "doctor" ? (form.elements.professionalTitle.value.trim() || null) : null,
+    specialty_id: type === "doctor" ? (form.elements.specialtyId.value || null) : null,
+    phone: form.elements.phone.value.trim(),
+    governorate: form.elements.governorate.value.trim(),
+    city: form.elements.city.value.trim() || null,
+    area: form.elements.area.value.trim() || null,
+    address: form.elements.address.value.trim(),
+    bio: form.elements.bio.value.trim() || null,
+    license_number: licenseNumber,
+    license_document_path: upload.path,
+    license_document_note: upload.error ? "upload_failed: " + upload.error.slice(0, 200) : null
+  };
+
+  const existing = await myProviderApplication();
+  if (existing && ["pending", "approved", "needs_info"].includes(existing.status)) {
+    button.disabled = false;
+    feedback.innerHTML = `عندك طلب بالفعل وحالته: <strong>${escapeHtml(APPLICATION_STATUS_LABELS[existing.status] || existing.status)}</strong>. تابع حالته من <a href="./status.html">صفحة حالة الطلب</a>.`;
+    return;
+  }
+
+  let saveError = null;
+  if (existing && existing.status === "rejected") {
+    feedback.textContent = "جارٍ إعادة إرسال الطلب بعد التعديل...";
+    const { error } = await supabase.from("provider_applications").update({
+      ...payload, status: "pending", admin_note: null, updated_at: new Date().toISOString()
+    }).eq("id", existing.id);
+    saveError = error;
+  } else {
+    feedback.textContent = "جارٍ إرسال الطلب...";
+    const { error } = await supabase.from("provider_applications").insert(payload);
+    saveError = error;
+  }
+  button.disabled = false;
+
+  if (saveError) {
+    feedback.textContent = saveError.code === "23505"
+      ? "لديك طلب تسجيل سابق بالفعل. تابع حالته من صفحة حالة الطلب."
+      : dbErrorHint(saveError, "تعذر إرسال الطلب. راجع البيانات وحاول مرة أخرى.");
+    return;
+  }
+
+  form.reset();
+  if ($("providerFilePreview")) $("providerFilePreview").hidden = true;
+  syncProviderTypeFields();
+  feedback.innerHTML = upload.error
+    ? `تم استلام طلبك. صورة الترخيص لم تُرفع (${escapeHtml(upload.error.slice(0, 80))}) — ابعت الصورة على واتساب الإدارة، أو ارفعها من <a href="./status.html">صفحة حالة الطلب</a> بعد ما نفتح الرفع. الملف مش هينشر قبل التحقق من الترخيص.`
+    : 'تم استلام طلبك بنجاح مع صورة الترخيص. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
 });
 
+/* ------------------------------------------------------------------ *
+ * Pharmacy registration form
+ * ------------------------------------------------------------------ */
 
+$("pharmacyJoinForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const feedback = $("pharmacyJoinFeedback");
+  if (!currentUser) {
+    feedback.textContent = "أنشئ حسابًا أو سجّل الدخول أولًا لتسجيل الصيدلية.";
+    $("pharmacyAuthGate")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const licenseNumber = normalizeLicenseNumber(form.elements.licenseNumber.value);
+  if (licenseNumber.length < 4) {
+    feedback.textContent = "اكتب رقم ترخيص الصيدلية كامل (4 حروف أو أرقام على الأقل).";
+    form.elements.licenseNumber.focus();
+    return;
+  }
+  if (!$("pharmacyPermitConfirmed")?.checked) {
+    feedback.textContent = "لازم تأكد إن الصيدلية مرخصة ورقم الترخيص صحيح.";
+    return;
+  }
+  const file = $("pharmacyPermitFile")?.files?.[0] || null;
+  if (file) {
+    const fileProblem = checkLicenseFile(file);
+    if (fileProblem) { feedback.textContent = fileProblem; return; }
+  }
 
-async function updateBooking(id, status, button) {
+  const { data: existing, error: existingError } = await supabase.from("pharmacies")
+    .select("id,is_verified").eq("owner_user_id", currentUser.id).limit(1);
+  if (existingError) {
+    feedback.textContent = dbErrorHint(existingError, "تعذر التحقق من تسجيل سابق. حاول مرة أخرى.");
+    return;
+  }
+  if (existing?.length) {
+    feedback.innerHTML = 'عندك تسجيل صيدلية بالفعل على نفس الحساب. تابع حالته من <a href="./status.html">صفحة حالة الطلب</a>.';
+    return;
+  }
+
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  let documentPath = null, documentError = null;
+  if (file) {
+    feedback.textContent = "جارٍ رفع صورة الرخصة...";
+    const upload = await uploadLicenseFile(currentUser, file);
+    documentPath = upload.path;
+    documentError = upload.error;
+  }
+  feedback.textContent = "جارٍ إرسال التسجيل...";
+  const { error } = await supabase.from("pharmacies").insert({
+    owner_user_id: currentUser.id,
+    name: form.elements.name.value.trim(),
+    phone: form.elements.phone.value.trim(),
+    address: form.elements.address.value.trim(),
+    governorate: form.elements.governorate.value.trim(),
+    city: form.elements.city.value.trim() || null,
+    area: form.elements.area.value.trim(),
+    license_number: licenseNumber,
+    license_document_path: documentPath,
+    permit_confirmed: true
+  });
+  button.disabled = false;
+  if (error) {
+    feedback.textContent = error.code === "23505"
+      ? "الحساب مسجل بالفعل بصيدلية. تابع الحالة من صفحة حالة الطلب."
+      : dbErrorHint(error, "تعذر إرسال التسجيل. راجع البيانات وحاول مرة أخرى.");
+    return;
+  }
+  form.reset();
+  if ($("pharmacyFilePreview")) $("pharmacyFilePreview").hidden = true;
+  feedback.innerHTML = documentError
+    ? `وصل طلب تسجيل الصيدلية للمراجعة بدون صورة الرخصة (${escapeHtml(documentError.slice(0, 80))}). ابعت الصورة على واتساب الإدارة لتسريع التحقق. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.`
+    : 'وصل طلب تسجيل الصيدلية للمراجعة. لن تظهر للجمهور قبل التحقق والتفعيل. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
+});
+
+/* ------------------------------------------------------------------ *
+ * Admin review: provider applications and pharmacy registrations
+ * ------------------------------------------------------------------ */
+
+async function isAdmin(user) {
+  const { data } = await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  return !!data;
+}
+
+async function refreshAdminBadge() {
+  const badge = $("adminBadge");
+  if (!badge) return;
+  const [providers, pharmacies] = await Promise.all([
+    supabase.from("provider_applications").select("id", { count: "exact", head: true }).in("status", ["pending", "needs_info"]),
+    supabase.from("pharmacies").select("id", { count: "exact", head: true }).eq("is_verified", false).eq("is_active", false).is("review_note", null)
+  ]);
+  const total = (providers.count || 0) + (pharmacies.count || 0);
+  badge.hidden = false;
+  badge.textContent = total
+    ? `في ${total} طلب مستني مراجعتك (${providers.count || 0} مقدم خدمة، ${pharmacies.count || 0} صيدلية). الصفحة بتتحدث لوحدها.`
+    : "مفيش طلبات جديدة دلوقتي. الصفحة بتتحدث لوحدها.";
+  badge.classList.toggle("is-new", total > 0);
+}
+
+async function loadAdminDashboard(user) {
+  const panel = $("adminReview");
+  if (!panel) return;
+  if (!(await isAdmin(user))) {
+    panel.hidden = true;
+    if ($("pharmacyReview")) $("pharmacyReview").hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  if ($("pharmacyReview")) $("pharmacyReview").hidden = false;
+  await Promise.all([renderProviderApplications(), renderPharmacyApplications()]);
+  await refreshAdminBadge();
+  if (!adminBadgeTimer) adminBadgeTimer = setInterval(refreshAdminBadge, 60000);
+}
+
+async function renderProviderApplications() {
+  const list = $("providerApplications");
+  if (!list) return;
+  list.textContent = "جارٍ تحميل طلبات مقدمي الخدمة...";
+  const { data, error } = await supabase.from("provider_applications")
+    .select("id,provider_type,display_name,professional_title,phone,governorate,city,area,address,bio,status,created_at,specialty_id,license_number,license_document_path,license_document_note,admin_note,specialties(name_ar)")
+    .in("status", ["pending", "needs_info"]).order("created_at");
+  if (error) {
+    list.textContent = dbErrorHint(error, "تعذر تحميل الطلبات. راجع صلاحيات الإدارة.");
+    return;
+  }
+  if (!data?.length) { list.textContent = "لا توجد طلبات جديدة للمراجعة."; return; }
+  list.innerHTML = data.map(a => `
+    <article class="doctor-card" data-id="${escapeHtml(a.id)}">
+      <h3>${escapeHtml(a.display_name)} — ${escapeHtml(PROVIDER_TYPE_LABELS[a.provider_type] || "مقدم خدمة")}</h3>
+      <p>${escapeHtml([a.professional_title, a.specialties?.name_ar].filter(Boolean).join(" • "))}</p>
+      <p>${escapeHtml([a.phone, a.governorate, a.city, a.area, a.address].filter(Boolean).join(" — "))}</p>
+      <p>${escapeHtml(a.bio || "")}</p>
+      <div class="license-line"><strong>رقم الترخيص:</strong> ${a.license_number ? escapeHtml(a.license_number) : '<span class="doc-missing">غير مذكور — مينفعش تعتمد الطلب</span>'}</div>
+      <div class="doc-row">
+        ${a.license_document_path
+          ? '<button class="open-doc" type="button">افتح صورة الترخيص</button>'
+          : '<span class="doc-missing">بدون صورة ترخيص</span>'}
+      </div>
+      <p class="muted">تاريخ التسجيل: ${escapeHtml(formatDate(a.created_at))}</p>
+      <label class="check"><input type="checkbox" class="license-check"> <span>راجعت صورة الترخيص وتأكدت إن الرقم مكتوب فيها ومطابق للي مكتوب فوق.</span></label>
+      <div class="doc-row">
+        <button class="primary approve-provider" type="button">اعتماد ونشر بعد التحقق</button>
+        <button class="auth-secondary reject-provider" type="button">رفض الطلب</button>
+      </div>
+      <div class="reject-box" hidden>
+        <textarea class="reject-reason" maxlength="400" placeholder="اكتب سبب الرفض أو المطلوب توضيحه (مقدم الخدمة هيشوفه في صفحة حالة الطلب)"></textarea>
+        <div class="doc-row"><button class="primary confirm-reject" type="button">تأكيد الرفض</button></div>
+      </div>
+      <p class="booking-feedback" aria-live="polite"></p>
+    </article>`).join("");
+
+  list.querySelectorAll("article").forEach(card => {
+    const id = card.dataset.id;
+    const feedback = card.querySelector(".booking-feedback");
+    const application = data.find(x => x.id === id);
+    card.querySelector(".open-doc")?.addEventListener("click", (e) => openLicenseDocument(application.license_document_path, e.currentTarget));
+    card.querySelector(".approve-provider").addEventListener("click", (e) => {
+      if (!card.querySelector(".license-check")?.checked) {
+        feedback.textContent = "علّم أول إنك راجعت صورة الترخيص. الاعتماد من غير مراجعة ترخيص في دليل طبي مش مقبول.";
+        return;
+      }
+      reviewProvider(id, "approve", null, card, e.currentTarget);
+    });
+    card.querySelector(".reject-provider").addEventListener("click", () => {
+      const box = card.querySelector(".reject-box");
+      box.hidden = !box.hidden;
+      if (!box.hidden) box.querySelector(".reject-reason").focus();
+    });
+    card.querySelector(".confirm-reject").addEventListener("click", (e) => {
+      const reason = card.querySelector(".reject-reason").value.trim();
+      if (!reason) { feedback.textContent = "اكتب سبب الرفض الأول عشان مقدم الخدمة يعرف يعمل إيه."; return; }
+      reviewProvider(id, "reject", reason, card, e.currentTarget);
+    });
+  });
+}
+
+function reviewErrorMessage(error) {
+  const message = String(error?.message || "");
+  if (message.includes("license_number_required")) return "الطلب مفيهوش رقم ترخيص. اطلب من مقدم الخدمة يبعته قبل الاعتماد.";
+  if (message.includes("not_authorized")) return "الحساب ده مش أدمن على المنصة. سجّل دخول بحساب الإدارة.";
+  if (message.includes("does not exist") && message.includes("function")) return "قاعدة البيانات لسه محتاجة ملف SQL الجديد. شغّله من Supabase → SQL Editor.";
+  return dbErrorHint(error, "تعذر تحديث الطلب. جرّب تاني.");
+}
+
+async function reviewProvider(id, decision, note, card, button) {
+  const feedback = card.querySelector(".booking-feedback");
+  button.disabled = true;
+  feedback.textContent = decision === "approve" ? "جارٍ الاعتماد والنشر..." : "جارٍ تحديث الطلب...";
+  const { error } = await supabase.rpc("review_provider_application", {
+    p_application_id: id,
+    p_decision: decision,
+    p_note: note
+  });
+  button.disabled = false;
+  if (error) { feedback.textContent = reviewErrorMessage(error); return; }
+  await loadAdminDashboard(currentUser);
+  if (decision === "approve") await loadDoctors();
+}
+
+async function renderPharmacyApplications() {
+  const list = $("pharmacyApplications");
+  if (!list) return;
+  list.textContent = "جارٍ تحميل طلبات الصيدليات...";
+  const { data, error } = await supabase.from("pharmacies")
+    .select("id,name,phone,address,governorate,city,area,license_number,license_document_path,created_at")
+    .eq("is_verified", false).eq("is_active", false).is("review_note", null).order("created_at");
+  if (error) {
+    list.textContent = dbErrorHint(error, "تعذر تحميل طلبات الصيدليات.");
+    return;
+  }
+  if (!data?.length) { list.textContent = "لا توجد طلبات صيدليات جديدة."; return; }
+  list.innerHTML = data.map(p => `
+    <article class="doctor-card" data-id="${escapeHtml(p.id)}">
+      <h3>${escapeHtml(p.name)}</h3>
+      <p>${escapeHtml([p.area, p.city, p.governorate].filter(Boolean).join("، "))}</p>
+      <p>${escapeHtml(p.address || "")}</p>
+      <p>هاتف: <a href="tel:${escapeHtml(String(p.phone || "").replace(/[^0-9+]/g, ""))}">${escapeHtml(p.phone || "")}</a></p>
+      <div class="license-line"><strong>رقم الترخيص:</strong> ${p.license_number ? escapeHtml(p.license_number) : '<span class="doc-missing">غير مذكور</span>'}</div>
+      <div class="doc-row">${p.license_document_path ? '<button class="open-doc" type="button">افتح صورة الرخصة</button>' : '<span class="doc-missing">بدون صورة رخصة</span>'}</div>
+      <p class="muted">تاريخ التسجيل: ${escapeHtml(formatDate(p.created_at))}</p>
+      <label class="check"><input type="checkbox" class="license-check"> <span>راجعت رخصة الصيدلية وتأكدت من الرقم قبل التفعيل.</span></label>
+      <div class="doc-row">
+        <button class="primary approve-pharmacy" type="button">فعّل الصيدلية</button>
+        <button class="auth-secondary reject-pharmacy" type="button">رفض</button>
+      </div>
+      <div class="reject-box" hidden>
+        <textarea class="reject-reason" maxlength="400" placeholder="سبب الرفض (صاحب الصيدلية هيشوفه في صفحة حالة الطلب)"></textarea>
+        <div class="doc-row"><button class="primary confirm-reject" type="button">تأكيد الرفض</button></div>
+      </div>
+      <p class="booking-feedback" aria-live="polite"></p>
+    </article>`).join("");
+
+  list.querySelectorAll("article").forEach(card => {
+    const pharmacy = data.find(x => x.id === card.dataset.id);
+    const feedback = card.querySelector(".booking-feedback");
+    card.querySelector(".open-doc")?.addEventListener("click", (e) => openLicenseDocument(pharmacy.license_document_path, e.currentTarget));
+    card.querySelector(".approve-pharmacy").addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      if (!card.querySelector(".license-check")?.checked) {
+        feedback.textContent = "علّم الأول إنك راجعت رخصة الصيدلية.";
+        return;
+      }
+      button.disabled = true;
+      const { error } = await supabase.rpc("review_pharmacy", {
+        p_pharmacy_id: pharmacy.id, p_decision: "approve", p_note: null
+      });
+      button.disabled = false;
+      if (error) { feedback.textContent = reviewErrorMessage(error); return; }
+      feedback.textContent = "تم تفعيل الصيدلية وظهرت في الدليل.";
+      await loadAdminDashboard(currentUser);
+      await loadPharmacies();
+    });
+    card.querySelector(".reject-pharmacy").addEventListener("click", () => {
+      const box = card.querySelector(".reject-box");
+      box.hidden = !box.hidden;
+      if (!box.hidden) box.querySelector(".reject-reason").focus();
+    });
+    card.querySelector(".confirm-reject").addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      const reason = card.querySelector(".reject-reason").value.trim();
+      if (!reason) { feedback.textContent = "اكتب سبب الرفض الأول."; return; }
+      button.disabled = true;
+      const { error } = await supabase.rpc("review_pharmacy", {
+        p_pharmacy_id: pharmacy.id, p_decision: "reject", p_note: reason
+      });
+      button.disabled = false;
+      if (error) { feedback.textContent = reviewErrorMessage(error); return; }
+      feedback.textContent = "تم رفض الطلب. الصيدلية مش هتظهر للجمهور.";
+      await loadAdminDashboard(currentUser);
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Patient bookings and doctor portal
+ * ------------------------------------------------------------------ */
+
+async function updateBooking(id, newStatus, button) {
   button.disabled = true;
   const { error } = await supabase.rpc("update_booking_status", {
-    p_booking_id: id, p_new_status: status
+    p_booking_id: id, p_new_status: newStatus
   });
   if (error) {
     const feedback = button.closest("article")?.querySelector(".booking-feedback");
@@ -270,33 +799,37 @@ async function updateBooking(id, status, button) {
   }
   await loadUserPortals(currentUser);
 }
+
 async function loadUserPortals(user) {
   const patientPanel = $("patientBookings");
   const patientList = $("patientBookingList");
-  patientPanel.hidden = false;
-  patientList.textContent = "جارٍ تحميل طلباتك...";
-  const { data: patientRows, error: patientError } = await supabase.from("booking_requests")
-    .select("id,patient_name,patient_phone,status,note,created_at,doctors(full_name,professional_title),availability_slots(starts_at,ends_at)")
-    .eq("patient_user_id", user.id).order("created_at", {ascending:false}).limit(30);
-  if (patientError) patientList.textContent = "تعذر تحميل سجل الحجوزات.";
-  else if (!patientRows?.length) patientList.textContent = "لا توجد طلبات حجز مرتبطة بحسابك حتى الآن.";
-  else {
-    patientList.innerHTML = patientRows.map(b => `
-      <article class="doctor-card">
-        <h3>${escapeHtml(b.doctors?.full_name || "طبيب")}</h3>
-        <p>${escapeHtml(b.doctors?.professional_title || "")}</p>
-        <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
-        <p>حالة الطلب: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
-        ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
-        <p class="booking-feedback" aria-live="polite"></p>
-      </article>`).join("");
-    patientList.querySelectorAll(".cancel-patient").forEach(button =>
-      button.addEventListener("click", () => updateBooking(button.dataset.id,"cancelled",button)));
+  if (patientPanel && patientList) {
+    patientPanel.hidden = false;
+    patientList.textContent = "جارٍ تحميل طلباتك...";
+    const { data: patientRows, error: patientError } = await supabase.from("booking_requests")
+      .select("id,patient_name,patient_phone,status,note,created_at,doctors(full_name,professional_title),availability_slots(starts_at,ends_at)")
+      .eq("patient_user_id", user.id).order("created_at", { ascending: false }).limit(30);
+    if (patientError) patientList.textContent = "تعذر تحميل سجل الحجوزات.";
+    else if (!patientRows?.length) patientList.textContent = "لا توجد طلبات حجز مرتبطة بحسابك حتى الآن.";
+    else {
+      patientList.innerHTML = patientRows.map(b => `
+        <article class="doctor-card">
+          <h3>${escapeHtml(b.doctors?.full_name || "طبيب")}</h3>
+          <p>${escapeHtml(b.doctors?.professional_title || "")}</p>
+          <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
+          <p>حالة الطلب: <strong>${escapeHtml(({ pending: "قيد المراجعة", confirmed: "مؤكد", cancelled: "ملغي", completed: "مكتمل" })[b.status] || b.status)}</strong></p>
+          ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
+          <p class="booking-feedback" aria-live="polite"></p>
+        </article>`).join("");
+      patientList.querySelectorAll(".cancel-patient").forEach(button =>
+        button.addEventListener("click", () => updateBooking(button.dataset.id, "cancelled", button)));
+    }
   }
 
   const { data: doctor, error: doctorError } = await supabase.from("doctors")
     .select("id,full_name,is_active,license_verified").eq("user_id", user.id).maybeSingle();
   const doctorPanel = $("doctorPortal");
+  if (!doctorPanel) return;
   if (doctorError || !doctor) { doctorPanel.hidden = true; return; }
   doctorPanel.hidden = false;
   if (!doctor.is_active || !doctor.license_verified) {
@@ -307,148 +840,62 @@ async function loadUserPortals(user) {
   $("slotCreateForm").hidden = false;
   const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
     .select("id,patient_name,patient_phone,note,status,created_at,availability_slots(starts_at,ends_at)")
-    .eq("doctor_id", doctor.id).order("created_at",{ascending:false}).limit(50);
+    .eq("doctor_id", doctor.id).order("created_at", { ascending: false }).limit(50);
   const list = $("doctorBookingList");
   if (doctorBookingsError) { list.textContent = "تعذر تحميل طلبات المرضى."; return; }
   if (!doctorRows?.length) { list.textContent = "لا توجد طلبات حجز حتى الآن."; return; }
   list.innerHTML = doctorRows.map(b => `
     <article class="doctor-card">
       <h3>${escapeHtml(b.patient_name)}</h3>
-      <p>الهاتف: <a href="tel:${escapeHtml(String(b.patient_phone).replace(/[^0-9+]/g,""))}">${escapeHtml(b.patient_phone)}</a></p>
+      <p>الهاتف: <a href="tel:${escapeHtml(String(b.patient_phone).replace(/[^0-9+]/g, ""))}">${escapeHtml(b.patient_phone)}</a></p>
       <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
       <p>ملاحظة: ${escapeHtml(b.note || "—")}</p>
-      <p>الحالة: <strong>${escapeHtml(({pending:"قيد المراجعة",confirmed:"مؤكد",cancelled:"ملغي",completed:"مكتمل"})[b.status] || b.status)}</strong></p>
+      <p>الحالة: <strong>${escapeHtml(({ pending: "قيد المراجعة", confirmed: "مؤكد", cancelled: "ملغي", completed: "مكتمل" })[b.status] || b.status)}</strong></p>
       ${b.status === "pending" ? '<button class="primary doctor-confirm" data-id="' + escapeHtml(b.id) + '" type="button">تأكيد الموعد</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
       ${b.status === "confirmed" ? '<button class="auth-secondary doctor-complete" data-id="' + escapeHtml(b.id) + '" type="button">تسجيل كمكتمل</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الموعد</button>' : ""}
       <p class="booking-feedback" aria-live="polite"></p>
     </article>`).join("");
-  list.querySelectorAll(".doctor-confirm").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"confirmed",button)));
-  list.querySelectorAll(".doctor-cancel").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"cancelled",button)));
-  list.querySelectorAll(".doctor-complete").forEach(button => button.addEventListener("click",()=>updateBooking(button.dataset.id,"completed",button)));
+  list.querySelectorAll(".doctor-confirm").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "confirmed", button)));
+  list.querySelectorAll(".doctor-cancel").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "cancelled", button)));
+  list.querySelectorAll(".doctor-complete").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "completed", button)));
 }
-$("slotCreateForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const f=event.currentTarget, button=f.querySelector("button[type=submit]"), feedback=$("slotCreateFeedback");
-  const {data:doctor}=await supabase.from("doctors").select("id,is_active,license_verified").eq("user_id",currentUser.id).single();
-  if(!doctor || !doctor.is_active || !doctor.license_verified){feedback.textContent="لا يمكن إضافة مواعيد قبل اعتماد ملف الطبيب.";return;}
-  const starts=new Date(f.elements.startsAt.value), ends=new Date(f.elements.endsAt.value);
-  if(Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || starts<=new Date() || ends<=starts){feedback.textContent="اختر بداية مستقبلية ونهاية بعد البداية.";return;}
-  button.disabled=true;
-  const {error}=await supabase.from("availability_slots").insert({doctor_id:doctor.id,starts_at:starts.toISOString(),ends_at:ends.toISOString(),is_available:true});
-  feedback.textContent=error?"تعذر إضافة الموعد. راجع الوقت وحاول مرة أخرى.":"تمت إضافة الموعد المتاح.";
-  if(!error) f.reset();
-  button.disabled=false;
-});
 
-async function loadProviderSpecialties() {
-  const select = $("providerSpecialty");
-  if (!select) return;
-  const { data, error } = await supabase.from("specialties").select("id,name_ar").eq("is_active", true).order("name_ar");
-  if (error) { $("providerApplyFeedback").textContent = "تعذر تحميل التخصصات. يمكنك إعادة المحاولة لاحقًا."; return; }
-  select.innerHTML = '<option value="">اختر التخصص</option>' + (data || []).map(s =>
-    '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name_ar) + '</option>'
-  ).join("");
-}
-async function loadAdminDashboard(user) {
-  const panel = $("adminReview");
-  if (!panel) return;
-  const { data: admin } = await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (!admin) { panel.hidden = true; return; }
-  panel.hidden = false;
-  const list = $("providerApplications");
-  list.textContent = "جارٍ تحميل طلبات مقدمي الخدمة...";
-  const { data, error } = await supabase.from("provider_applications")
-    .select("id,provider_type,display_name,professional_title,phone,governorate,city,area,address,bio,status,created_at,specialty_id,specialties(name_ar)")
-    .in("status", ["pending","needs_info"]).order("created_at");
-  if (error) { list.textContent = "تعذر تحميل الطلبات. راجع صلاحيات الإدارة."; return; }
-  if (!data?.length) { list.textContent = "لا توجد طلبات جديدة للمراجعة."; return; }
-  list.innerHTML = data.map(a => `
-    <article class="doctor-card">
-      <h3>${escapeHtml(a.display_name)} — ${a.provider_type === "doctor" ? "طبيب" : "منشأة طبية"}</h3>
-      <p>${escapeHtml([a.professional_title,a.specialties?.name_ar].filter(Boolean).join(" • "))}</p>
-      <p>${escapeHtml([a.phone,a.governorate,a.city,a.area,a.address].filter(Boolean).join(" — "))}</p>
-      <p>${escapeHtml(a.bio || "")}</p>
-      <p class="muted">تاريخ التسجيل: ${escapeHtml(formatDate(a.created_at))}</p>
-      <button class="primary approve-provider" data-id="${escapeHtml(a.id)}" type="button">اعتماد ونشر بعد التحقق</button>
-      <button class="auth-secondary reject-provider" data-id="${escapeHtml(a.id)}" type="button">رفض الطلب</button>
-      <p class="booking-feedback" aria-live="polite"></p>
-    </article>`).join("");
-  list.querySelectorAll(".approve-provider").forEach(button => button.addEventListener("click", () => approveProvider(button.dataset.id, button)));
-  list.querySelectorAll(".reject-provider").forEach(button => button.addEventListener("click", () => rejectProvider(button.dataset.id, button)));
-}
-async function approveProvider(id, button) {
-  const card = button.closest("article");
-  const feedback = card.querySelector(".booking-feedback");
-  button.disabled = true;
-  const { data: a, error: readError } = await supabase.from("provider_applications").select("*").eq("id", id).single();
-  if (readError || !a) { feedback.textContent = "تعذر قراءة الطلب."; button.disabled = false; return; }
-  let publishError = null;
-  if (a.provider_type === "doctor") {
-    const { data: doctor, error } = await supabase.from("doctors").insert({
-      user_id: a.user_id, full_name: a.display_name, professional_title: a.professional_title || "طبيب",
-      governorate: a.governorate, city: a.city, phone_public: a.phone, bio: a.bio,
-      is_active: true, license_verified: true
-    }).select("id").single();
-    publishError = error;
-    if (!error && a.specialty_id) {
-      const { error: specialtyError } = await supabase.from("doctor_specialties").insert({ doctor_id: doctor.id, specialty_id: a.specialty_id });
-      publishError = specialtyError;
-    }
-  } else {
-    const { error } = await supabase.from("clinics").insert({
-      owner_user_id: a.user_id, name: a.display_name, slug: "provider-" + a.id.slice(0,8),
-      address: a.address, city: [a.city,a.area].filter(Boolean).join(" - "), phone: a.phone,
-      is_active: true, is_verified: true
-    });
-    publishError = error;
+$("slotCreateForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget, button = form.querySelector("button[type=submit]"), feedback = $("slotCreateFeedback");
+  if (!currentUser) { feedback.textContent = "سجّل دخولك أولًا."; return; }
+  const { data: doctor } = await supabase.from("doctors").select("id,is_active,license_verified").eq("user_id", currentUser.id).single();
+  if (!doctor || !doctor.is_active || !doctor.license_verified) { feedback.textContent = "لا يمكن إضافة مواعيد قبل اعتماد ملف الطبيب."; return; }
+  const starts = new Date(form.elements.startsAt.value), ends = new Date(form.elements.endsAt.value);
+  if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || starts <= new Date() || ends <= starts) {
+    feedback.textContent = "اختر بداية مستقبلية ونهاية بعد البداية.";
+    return;
   }
-  if (publishError) { feedback.textContent = "لم يتم النشر: " + publishError.message; button.disabled = false; return; }
-  const { error: updateError } = await supabase.from("provider_applications").update({status:"approved",reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
-  if (updateError) { feedback.textContent = "تم إنشاء الملف لكن تعذر تحديث حالة الطلب؛ راجع السجل الإداري."; button.disabled = false; return; }
-  feedback.textContent = "تم اعتماد الملف ونشره.";
-  await loadAdminDashboard(currentUser);
-  await loadDoctors();
-}
-async function rejectProvider(id, button) {
   button.disabled = true;
-  const { error } = await supabase.from("provider_applications").update({status:"rejected",reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
-  if (error) { button.closest("article").querySelector(".booking-feedback").textContent = "تعذر تحديث حالة الطلب."; button.disabled = false; return; }
-  await loadAdminDashboard(currentUser);
-}
-$("providerType").addEventListener("change", () => {
-  $("providerProfessionalTitleWrap").hidden = $("providerType").value !== "doctor";
-  $("providerSpecialtyWrap").hidden = $("providerType").value !== "doctor";
-  $("providerSpecialty").required = $("providerType").value === "doctor";
-});
-$("providerApplicationForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const feedback = $("providerApplyFeedback");
-  if (!currentUser) { feedback.textContent = "سجّل الدخول أولًا لتقديم طلب الانضمام."; $("authPanel").scrollIntoView({behavior:"smooth"}); return; }
-  const f = event.currentTarget, button = f.querySelector("button[type=submit]");
-  button.disabled = true;
-  const payload = {
-    user_id: currentUser.id, provider_type: f.elements.providerType.value,
-    display_name: f.elements.displayName.value.trim(),
-    professional_title: f.elements.professionalTitle.value.trim() || null,
-    specialty_id: f.elements.specialtyId.value || null,
-    phone: f.elements.phone.value.trim(), governorate: f.elements.governorate.value.trim(),
-    city: f.elements.city.value.trim() || null, area: f.elements.area.value.trim() || null,
-    address: f.elements.address.value.trim(), bio: f.elements.bio.value.trim() || null
-  };
-  const { error } = await supabase.from("provider_applications").insert(payload);
-  feedback.textContent = error
-    ? (error.code === "23505" ? "لديك طلب تسجيل سابق بالفعل. تواصل مع إدارة المنصة لمتابعته." : "تعذر إرسال الطلب. راجع البيانات وحاول مرة أخرى.")
-    : "تم استلام طلبك بنجاح. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده.";
-  if (!error) f.reset();
+  const { error } = await supabase.from("availability_slots").insert({ doctor_id: doctor.id, starts_at: starts.toISOString(), ends_at: ends.toISOString(), is_available: true });
+  feedback.textContent = error ? "تعذر إضافة الموعد. راجع الوقت وحاول مرة أخرى." : "تمت إضافة الموعد المتاح.";
+  if (!error) form.reset();
   button.disabled = false;
-  $("providerType").dispatchEvent(new Event("change"));
 });
 
-const { data: { session } } = await supabase.auth.getSession();
-renderSession(session?.user || null);
-supabase.auth.onAuthStateChange((_event, sessionNow) => renderSession(sessionNow?.user || null));
-await loadDoctors();
-await loadPharmacies();
-await loadProviderSpecialties();
-$("providerType").dispatchEvent(new Event("change"));
-setAuthMode("login");
+/* ------------------------------------------------------------------ *
+ * Boot
+ * ------------------------------------------------------------------ */
+
+describeFile("providerLicenseFile", "providerFilePreview");
+describeFile("pharmacyPermitFile", "pharmacyFilePreview");
+
+async function boot() {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    renderSession(session?.user || null);
+  } catch (error) {
+    status("تعذر الاتصال بالسيرفر. حدّث الصفحة وحاول تاني.", true);
+  }
+  supabase.auth.onAuthStateChange((_event, sessionNow) => renderSession(sessionNow?.user || null));
+  setAuthMode("login");
+  syncProviderTypeFields();
+  await Promise.allSettled([loadDoctors(), loadPharmacies(), loadProviderSpecialties()]);
+}
+
+void boot();
