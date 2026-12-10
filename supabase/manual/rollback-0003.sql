@@ -1,8 +1,15 @@
--- Rollback of 202612100003 only. Restores the two review routines to exactly the version that
--- production runs today (the 202612100001 file), word for word, with the same grants, and drops the
--- helper. Nothing else is touched: no triggers, no policies, no data, no storage, no auth settings.
--- If 202612100002 was applied, its guard triggers stay; use its own rollback for those.
+-- Rollback of 202612100003 only. Drops the two swap guards and the helper, and restores both review
+-- routines to the version production runs today (the 202612100001 file), word for word, with the same
+-- grants. Nothing else is touched: no 0002 triggers, no policies, no data, no storage, no auth settings.
+-- If the live definitions captured before the change differ from 202612100001, restore from that
+-- capture instead: this file assumes production is still the 0001 state.
 begin;
+
+drop trigger if exists tabibi_guard_application_license_swap on public.provider_applications;
+drop trigger if exists tabibi_guard_pharmacy_license_swap on public.pharmacies;
+drop function if exists public.tabibi_guard_application_license_swap();
+drop function if exists public.tabibi_guard_pharmacy_license_swap();
+drop function if exists public.tabibi_license_document_ok(text, uuid);
 
 create or replace function public.review_provider_application(
   p_application_id uuid,
@@ -194,7 +201,5 @@ grant execute on function public.review_pharmacy(uuid, text, text) to authentica
 
 revoke all on function public.review_pharmacy(uuid, text, text) from public, anon;
 grant execute on function public.review_pharmacy(uuid, text, text) to authenticated;
-
-drop function if exists public.tabibi_license_document_ok(text, uuid);
 
 commit;

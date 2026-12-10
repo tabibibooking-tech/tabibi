@@ -478,14 +478,14 @@ $("providerApplicationForm")?.addEventListener("submit", async (event) => {
   };
 
   const existing = await myProviderApplication();
-  if (existing && ["pending", "approved", "needs_info"].includes(existing.status)) {
+  if (existing && ["pending", "approved"].includes(existing.status)) {
     button.disabled = false;
     feedback.innerHTML = `عندك طلب بالفعل وحالته: <strong>${escapeHtml(APPLICATION_STATUS_LABELS[existing.status] || existing.status)}</strong>. تابع حالته من <a href="./status.html">صفحة حالة الطلب</a>.`;
     return;
   }
 
   let saveError = null;
-  if (existing && existing.status === "rejected") {
+  if (existing && ["rejected", "needs_info"].includes(existing.status)) {
     feedback.textContent = "جارٍ إعادة إرسال الطلب بعد التعديل...";
     const { error } = await supabase.from("provider_applications").update({
       ...payload, status: "pending", admin_note: null, updated_at: new Date().toISOString()
