@@ -230,7 +230,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
     <div><label for="pharmacyArea">المنطقة</label><input id="pharmacyAreaInput" name="area" required maxlength="120"></div>
     <div><label for="pharmacyAddress">العنوان بالتفصيل</label><input id="pharmacyAddress" name="address" required maxlength="240"></div>
     <div><label for="pharmacyLicenseNumber">رقم ترخيص الصيدلية</label><input id="pharmacyLicenseNumber" name="licenseNumber" required maxlength="60" placeholder="الرقم اللي في رخصة الصيدلية"><small class="field-hint">الرقم كما هو مكتوب في رخصة الصيدلية الصادرة من وزارة الصحة أو النقابة.</small></div>
-    <div><label for="pharmacyPermitFile">صورة رخصة الصيدلية</label><input id="pharmacyPermitFile" name="permitFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small class="field-hint">اختياري، لكنها بتسرّع المراجعة. JPG أو PNG أو PDF، أقل من 5 ميجا.</small><div class="file-preview" id="pharmacyFilePreview" hidden></div></div>
+    <div><label for="pharmacyPermitFile">صورة رخصة الصيدلية</label><input id="pharmacyPermitFile" name="permitFile" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf"><small class="field-hint">مطلوبة لمراجعة الرخصة. JPG أو PNG أو PDF، أقل من 5 ميجا.</small><div class="file-preview" id="pharmacyFilePreview" hidden></div></div>
     <div class="wide"><label class="check"><input type="checkbox" id="pharmacyPermitConfirmed" name="permitConfirmed" required> <span>أقر بأن الصيدلية مرخصة وتعمل فعلاً، وأن رقم الترخيص صحيح، وأن الصيدلي المسؤول على علم بهذا التسجيل.</span></label></div>
     <button class="primary" type="submit">تسجيل الصيدلية للمراجعة</button>
   </form>

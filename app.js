@@ -454,6 +454,11 @@ $("providerApplicationForm")?.addEventListener("submit", async (event) => {
   button.disabled = true;
   feedback.textContent = "جارٍ رفع صورة الترخيص...";
   const upload = await uploadLicenseFile(currentUser, file);
+  if (upload.error) {
+    button.disabled = false;
+    feedback.textContent = "تعذر رفع صورة الترخيص (" + upload.error.slice(0, 80) + "). الطلب ما اتبعتش. جرّب تاني، ولو الفشل اتكرر صغّر الصورة أو حوّلها PDF.";
+    return;
+  }
 
   const payload = {
     user_id: currentUser.id,
@@ -469,7 +474,7 @@ $("providerApplicationForm")?.addEventListener("submit", async (event) => {
     bio: form.elements.bio.value.trim() || null,
     license_number: licenseNumber,
     license_document_path: upload.path,
-    license_document_note: upload.error ? "upload_failed: " + upload.error.slice(0, 200) : null
+    license_document_note: null
   };
 
   const existing = await myProviderApplication();
@@ -503,9 +508,7 @@ $("providerApplicationForm")?.addEventListener("submit", async (event) => {
   form.reset();
   if ($("providerFilePreview")) $("providerFilePreview").hidden = true;
   syncProviderTypeFields();
-  feedback.innerHTML = upload.error
-    ? `تم استلام طلبك. صورة الترخيص لم تُرفع (${escapeHtml(upload.error.slice(0, 80))}) — ابعت الصورة على واتساب الإدارة، أو ارفعها من <a href="./status.html">صفحة حالة الطلب</a> بعد ما نفتح الرفع. الملف مش هينشر قبل التحقق من الترخيص.`
-    : 'تم استلام طلبك بنجاح مع صورة الترخيص. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
+  feedback.innerHTML = 'تم استلام طلبك بنجاح مع صورة الترخيص. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
 });
 
 /* ------------------------------------------------------------------ *
@@ -532,9 +535,11 @@ $("pharmacyJoinForm")?.addEventListener("submit", async (e) => {
     return;
   }
   const file = $("pharmacyPermitFile")?.files?.[0] || null;
-  if (file) {
-    const fileProblem = checkLicenseFile(file);
-    if (fileProblem) { feedback.textContent = fileProblem; return; }
+  const fileProblem = checkLicenseFile(file);
+  if (fileProblem) {
+    feedback.textContent = fileProblem;
+    $("pharmacyPermitFile")?.focus();
+    return;
   }
 
   const { data: existing, error: existingError } = await supabase.from("pharmacies")
@@ -550,13 +555,14 @@ $("pharmacyJoinForm")?.addEventListener("submit", async (e) => {
 
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
-  let documentPath = null, documentError = null;
-  if (file) {
-    feedback.textContent = "جارٍ رفع صورة الرخصة...";
-    const upload = await uploadLicenseFile(currentUser, file);
-    documentPath = upload.path;
-    documentError = upload.error;
+  feedback.textContent = "جارٍ رفع صورة الرخصة...";
+  const upload = await uploadLicenseFile(currentUser, file);
+  if (upload.error) {
+    button.disabled = false;
+    feedback.textContent = "تعذر رفع صورة الرخصة (" + upload.error.slice(0, 80) + "). التسجيل ما اتبعتش. جرّب تاني، ولو الفشل اتكرر صغّر الصورة أو حوّلها PDF.";
+    return;
   }
+  const documentPath = upload.path;
   feedback.textContent = "جارٍ إرسال التسجيل...";
   const { error } = await supabase.from("pharmacies").insert({
     owner_user_id: currentUser.id,
@@ -579,9 +585,7 @@ $("pharmacyJoinForm")?.addEventListener("submit", async (e) => {
   }
   form.reset();
   if ($("pharmacyFilePreview")) $("pharmacyFilePreview").hidden = true;
-  feedback.innerHTML = documentError
-    ? `وصل طلب تسجيل الصيدلية للمراجعة بدون صورة الرخصة (${escapeHtml(documentError.slice(0, 80))}). ابعت الصورة على واتساب الإدارة لتسريع التحقق. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.`
-    : 'وصل طلب تسجيل الصيدلية للمراجعة. لن تظهر للجمهور قبل التحقق والتفعيل. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
+  feedback.innerHTML = 'وصل طلب تسجيل الصيدلية للمراجعة مع صورة الرخصة. لن تظهر للجمهور قبل التحقق والتفعيل. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.';
 });
 
 /* ------------------------------------------------------------------ *
@@ -688,6 +692,8 @@ async function renderProviderApplications() {
 function reviewErrorMessage(error) {
   const message = String(error?.message || "");
   if (message.includes("license_number_required")) return "الطلب مفيهوش رقم ترخيص. اطلب من مقدم الخدمة يبعته قبل الاعتماد.";
+  if (message.includes("license_document_required")) return "الطلب مفيهوش صورة ترخيص. اطلب من مقدم الخدمة يرفعها قبل الاعتماد.";
+  if (message.includes("license_document_missing")) return "صورة الترخيص مسجلة في الطلب بس مش موجودة في التخزين. اطلب رفعها تاني قبل الاعتماد.";
   if (message.includes("not_authorized")) return "الحساب ده مش أدمن على المنصة. سجّل دخول بحساب الإدارة.";
   if (message.includes("does not exist") && message.includes("function")) return "قاعدة البيانات لسه محتاجة ملف SQL الجديد. شغّله من Supabase → SQL Editor.";
   return dbErrorHint(error, "تعذر تحديث الطلب. جرّب تاني.");
