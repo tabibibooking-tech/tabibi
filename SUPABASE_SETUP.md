@@ -89,4 +89,5 @@ GitHub Pages hosting is free for a public repository subject to GitHub's current
   and a license number, so the site can no longer set `license_verified` from the browser.
 - Pharmacy approval moved from the table editor into the admin panel (`review_pharmacy`).
 - Applicants read their own application at `status.html`.
-- Email confirmation is still a Supabase Auth setting; see `README-FIXES.md` for the one-click choice.
+- Email confirmation is a Supabase Auth setting and is not changed by this repository. Without custom SMTP, Supabase sends auth email only to organization team members (2 per hour); see `README-FIXES.md`.
+- `supabase/migrations/202612100002_tighten_review_controls.sql` is a delta for the observed production state (guard triggers and the two review functions). Production should not rerun `202612100001`. Review before running; read-only checks live in `supabase/preflight/` and `supabase/manual/`.

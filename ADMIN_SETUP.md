@@ -41,10 +41,10 @@ Never grant this role to an applicant or an unverified third party. Never place 
 
 ## December 10 update: license review is now enforced
 
-Before using the review panel, run
-`supabase/migrations/202612100001_provider_licensing_and_applicant_status.sql` in the SQL Editor.
-It adds the license columns, creates the private `provider-licenses` storage bucket, and installs
-the two database functions the panel now calls.
+The review panel needs the license columns, the private `provider-licenses` bucket and the two review
+functions. On the existing production database these are already present; apply only
+`supabase/migrations/202612100002_tighten_review_controls.sql` after review, and assign the admin with
+`supabase/manual/make-admin.sql`. Do not rerun `202612100001` there.
 
 What the panel does now:
 
