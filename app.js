@@ -29,6 +29,25 @@ function dbErrorHint(error, fallback) {
   return fallback;
 }
 
+// Sign-up and confirmation-email errors come back from Supabase in English. Say them in Arabic.
+function authErrorHint(error, fallback) {
+  const message = String(error?.message || "");
+  const code = String(error?.code || "");
+  if (code === "over_email_send_rate_limit" || /email rate limit|rate limit exceeded|too many requests/i.test(message)) {
+    return "الحد المسموح من رسايل التأكيد للساعة اتملأ، فمش قادرين نبعت الرسالة دلوقتي. جرّب تاني بعد ساعة تقريبًا.";
+  }
+  if (/already registered|already exists|user_already_exists/i.test(message)) {
+    return "البريد ده متسجل قبل كده. سجّل دخول، أو استخدم «نسيت كلمة المرور».";
+  }
+  if (/invalid email|email address.*invalid|validation_failed/i.test(message)) {
+    return "اكتب بريد إلكتروني صحيح.";
+  }
+  if (/password/i.test(message) && /(least|short|weak|characters)/i.test(message)) {
+    return "كلمة المرور قصيرة. استخدم ٦ حروف أو أرقام على الأقل.";
+  }
+  return fallback;
+}
+
 /* ------------------------------------------------------------------ *
  * Auth: tabs, login gate in front of the join forms, confirmation help
  * ------------------------------------------------------------------ */
@@ -95,7 +114,7 @@ function showConfirmNotice(email) {
       const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: siteRedirectUrl() } });
       if ($("resendFeedback")) {
         $("resendFeedback").textContent = error
-          ? "تعذر إرسال الرابط دلوقتي. جرّب بعد شوية أو راجع مجلد الرسائل غير المرغوب فيها."
+          ? authErrorHint(error, "تعذر إرسال الرابط دلوقتي. جرّب بعد شوية أو راجع مجلد الرسائل غير المرغوب فيها.")
           : "بعتنا الرابط تاني. لو مش لاقيها، شوف مجلد الرسائل غير المرغوب فيها.";
       }
       button.disabled = false;
@@ -132,7 +151,7 @@ $("authForm")?.addEventListener("submit", async (event) => {
       email, password, options: { data: { full_name: fullName }, emailRedirectTo: siteRedirectUrl() }
     });
     if (error) {
-      status(error.message, true);
+      status(authErrorHint(error, "تعذر إنشاء الحساب. راجع البريد وكلمة المرور، وجرّب تاني."), true);
     } else if (data.session) {
       renderSession(data.user);
       status("تم إنشاء الحساب وتسجيل الدخول. كمّل طلبك من النموذج.");
