@@ -92,7 +92,7 @@ function showConfirmNotice(email) {
   if (button) {
     button.onclick = async () => {
       button.disabled = true;
-      const { error } = await supabase.auth.resend({ type: "signup", email });
+      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: siteRedirectUrl() } });
       if ($("resendFeedback")) {
         $("resendFeedback").textContent = error
           ? "تعذر إرسال الرابط دلوقتي. جرّب بعد شوية أو راجع مجلد الرسائل غير المرغوب فيها."
@@ -129,7 +129,7 @@ $("authForm")?.addEventListener("submit", async (event) => {
       return;
     }
     const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName } }
+      email, password, options: { data: { full_name: fullName }, emailRedirectTo: siteRedirectUrl() }
     });
     if (error) {
       status(error.message, true);
@@ -905,3 +905,9 @@ async function boot() {
 }
 
 void boot();
+
+// Where the confirmation link should land. The site is served from a subpath on
+// GitHub Pages, so the origin alone is a 404; keep the path the page was opened on.
+function siteRedirectUrl() {
+  return location.origin + location.pathname;
+}
