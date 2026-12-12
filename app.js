@@ -37,7 +37,7 @@ function authErrorHint(error, fallback) {
     return "الحد المسموح من رسايل التأكيد للساعة اتملأ، فمش قادرين نبعت الرسالة دلوقتي. جرّب تاني بعد ساعة تقريبًا.";
   }
   if (/already registered|already exists|user_already_exists/i.test(message)) {
-    return "البريد ده متسجل قبل كده. سجّل دخول، أو استخدم «نسيت كلمة المرور».";
+    return "البريد ده متسجل قبل كده. سجّل دخول بنفس البريد وكلمة المرور اللي اخترتها وقت التسجيل.";
   }
   if (/invalid email|email address.*invalid|validation_failed/i.test(message)) {
     return "اكتب بريد إلكتروني صحيح.";
