@@ -194,6 +194,19 @@ $("signOut")?.addEventListener("click", async () => {
  * Doctor directory and slots
  * ------------------------------------------------------------------ */
 
+// A patient may only book into the next two weeks. The doctor can publish
+// further ahead; the far end simply is not bookable yet, which keeps a stale
+// published schedule from sending anyone to a closed clinic.
+const BOOKING_WINDOW_DAYS = 14;
+
+function bookingErrorMessage(error) {
+  const message = String(error?.message || "");
+  if (message.includes("slot_unavailable")) return "الموعد ده اتحجز للتو. اختار موعد تاني من القائمة.";
+  if (message.includes("sign_in_required")) return "سجّل الدخول أولًا ثم أعد المحاولة.";
+  if (message.includes("contact_required")) return "اكتب الاسم ورقم هاتف صحيحًا.";
+  return "لم يتم الحجز. حدّث المواعيد وحاول تاني.";
+}
+
 async function loadDoctors() {
   const list = $("doctorResults");
   if (!list) return;
@@ -253,6 +266,7 @@ async function loadSlots(doctor, card) {
     .eq("doctor_id", doctor.id)
     .eq("is_available", true)
     .gt("starts_at", new Date().toISOString())
+    .lte("starts_at", new Date(Date.now() + BOOKING_WINDOW_DAYS * 86400000).toISOString())
     .order("starts_at").limit(20);
   if (error) {
     area.textContent = "تعذر تحميل المواعيد.";
@@ -307,22 +321,17 @@ async function loadSlots(doctor, card) {
       feedback.textContent = "تعذر حفظ بيانات التواصل. حاول تسجيل الدخول مجددًا.";
       return;
     }
-    const { error: bookingError } = await supabase.from("booking_requests").insert({
-      slot_id: area.querySelector(".slot-select").value,
-      doctor_id: doctor.id,
-      patient_user_id: currentUser.id,
-      patient_name: patientName,
-      patient_phone: patientPhone,
-      note: note || null,
-      status: "pending"
+    const { error: bookingError } = await supabase.rpc("tabibi_book_slot", {
+      p_slot: area.querySelector(".slot-select").value,
+      p_name: patientName,
+      p_phone: patientPhone,
+      p_note: note || null
     });
     if (bookingError) {
-      feedback.textContent = bookingError.code === "23505"
-        ? "عذرًا، تم طلب هذا الموعد للتو. اختر موعدًا آخر."
-        : "لم يتم إرسال الطلب. قد يكون الموعد حُجز بالفعل؛ حدّث المواعيد وحاول مجددًا.";
+      feedback.textContent = bookingErrorMessage(bookingError);
       return;
     }
-    feedback.textContent = "تم إرسال طلبك بنجاح. الطلب قيد مراجعة العيادة ولم يتأكد الموعد بعد.";
+    feedback.textContent = "تم تأكيد حجزك. الموعد بقى باسمك، والعيادة هتشوف بياناتك.";
     area.querySelector(".send-booking").disabled = true;
     await loadUserPortals(currentUser);
   });
@@ -856,7 +865,7 @@ async function loadUserPortals(user) {
           <p>${escapeHtml(b.doctors?.professional_title || "")}</p>
           <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
           <p>حالة الطلب: <strong>${escapeHtml(({ pending: "قيد المراجعة", confirmed: "مؤكد", cancelled: "ملغي", completed: "مكتمل" })[b.status] || b.status)}</strong></p>
-          ${b.status === "pending" ? '<button class="auth-secondary cancel-patient" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
+          ${["pending", "confirmed"].includes(b.status) ? '<button class="auth-secondary cancel-patient" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الحجز</button>' : ""}
           <p class="booking-feedback" aria-live="polite"></p>
         </article>`).join("");
       patientList.querySelectorAll(".cancel-patient").forEach(button =>
@@ -895,11 +904,10 @@ async function loadUserPortals(user) {
       <p>الموعد: ${escapeHtml(b.availability_slots?.starts_at ? formatDate(b.availability_slots.starts_at) : "غير متاح")}</p>
       <p>ملاحظة: ${escapeHtml(b.note || "—")}</p>
       <p>الحالة: <strong>${escapeHtml(({ pending: "قيد المراجعة", confirmed: "مؤكد", cancelled: "ملغي", completed: "مكتمل" })[b.status] || b.status)}</strong></p>
-      ${b.status === "pending" ? '<button class="primary doctor-confirm" data-id="' + escapeHtml(b.id) + '" type="button">تأكيد الموعد</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
+      ${b.status === "pending" ? '<button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الطلب</button>' : ""}
       ${b.status === "confirmed" ? '<button class="auth-secondary doctor-complete" data-id="' + escapeHtml(b.id) + '" type="button">تسجيل كمكتمل</button><button class="auth-secondary doctor-cancel" data-id="' + escapeHtml(b.id) + '" type="button">إلغاء الموعد</button>' : ""}
       <p class="booking-feedback" aria-live="polite"></p>
     </article>`).join("");
-  list.querySelectorAll(".doctor-confirm").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "confirmed", button)));
   list.querySelectorAll(".doctor-cancel").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "cancelled", button)));
   list.querySelectorAll(".doctor-complete").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "completed", button)));
 }
@@ -1022,9 +1030,38 @@ $("slotCreateForm")?.addEventListener("submit", async event => {
     if (error) { feedback.textContent = "تعذر إضافة المواعيد. جرّب تاني."; return; }
     const added = (inserted || []).length;
     const already = rows.length - added;
-    feedback.textContent = added === 0
-      ? "المواعيد دي مضافة عندك بالفعل، مفيش جديد اتضاف."
-      : "تمت إضافة " + added + " موعد متاح." + (already > 0 ? " (" + already + " كانوا مضافة قبل كده)" : "");
+
+    // Re-declaring a range is a statement that the whole range is bookable, so
+    // slots the doctor had hidden inside it come back. Slots with a booking are
+    // left alone: those must be cancelled first, never silently re-shown.
+    const starts = rows.map(row => row.starts_at).sort();
+    const { data: existing } = await supabase.from("availability_slots")
+      .select("id,is_available,starts_at")
+      .eq("doctor_id", doctor.id)
+      .in("starts_at", starts);
+    const hiddenIds = (existing || []).filter(slot => !slot.is_available).map(slot => slot.id);
+    let shown = 0;
+    if (hiddenIds.length) {
+      const { data: bookedRows } = await supabase.from("booking_requests")
+        .select("slot_id").eq("doctor_id", doctor.id).eq("status", "confirmed").in("slot_id", hiddenIds);
+      const bookedIds = new Set((bookedRows || []).map(row => row.slot_id));
+      const toShow = hiddenIds.filter(id => !bookedIds.has(id));
+      if (toShow.length) {
+        const { error: showError } = await supabase.from("availability_slots")
+          .update({ is_available: true }).in("id", toShow).eq("doctor_id", doctor.id);
+        if (!showError) shown = toShow.length;
+      }
+    }
+
+    if (added === 0 && shown === 0) {
+      feedback.textContent = "المواعيد دي مضافة عندك بالفعل، مفيش جديد اتضاف.";
+    } else {
+      const parts = [];
+      if (added) parts.push("أضفت " + added + " موعد");
+      if (shown) parts.push(shown + " كانوا مخفيين ورجعوا ظاهرين");
+      if (already) parts.push(already + " كانوا مضافة قبل كده");
+      feedback.textContent = "تم: " + parts.join("، ") + ".";
+    }
     await renderDoctorSlots(doctor);
   } catch (error) {
     feedback.textContent = "حصل خطأ غير متوقع. جرّب تاني.";
@@ -1044,15 +1081,28 @@ async function renderDoctorSlots(doctor) {
     .order("starts_at").limit(200);
   if (error) { list.textContent = "تعذر تحميل مواعيدك."; return; }
   if (!data?.length) { list.textContent = "مفيش مواعيد قادمة. أضف مواعيد من الفورم فوق."; return; }
-  list.innerHTML = data.map(slot => `
+  const { data: bookedRows } = await supabase.from("booking_requests")
+    .select("slot_id")
+    .eq("doctor_id", doctor.id)
+    .eq("status", "confirmed")
+    .in("slot_id", data.map(slot => slot.id));
+  const booked = new Set((bookedRows || []).map(row => row.slot_id));
+  list.innerHTML = data.map(slot => {
+    const isBooked = booked.has(slot.id);
+    const state = isBooked ? "محجوز عند مريض" : slot.is_available ? "متاح للمرضى" : "مخفي عن المرضى";
+    const action = isBooked
+      ? '<p class="muted">عشان تخفيه، ألغِ الحجز الأول من طلبات المرضى — الإلغاء بيوصل للمريض.</p>'
+      : `<button class="auth-secondary slot-toggle" data-id="${escapeHtml(slot.id)}" data-next="${slot.is_available ? "false" : "true"}" type="button">
+        ${slot.is_available ? "إخفاء عن المرضى" : "إظهار للمرضى"}
+      </button>`;
+    return `
     <article class="doctor-card">
       <p>${escapeHtml(formatDate(slot.starts_at))}</p>
-      <p>الحالة: <strong>${slot.is_available ? "متاح للمرضى" : "مخفي عن المرضى"}</strong></p>
-      <button class="auth-secondary slot-toggle" data-id="${escapeHtml(slot.id)}" data-next="${slot.is_available ? "false" : "true"}" type="button">
-        ${slot.is_available ? "إخفاء عن المرضى" : "إظهار للمرضى"}
-      </button>
+      <p>الحالة: <strong>${state}</strong></p>
+      ${action}
       <p class="booking-feedback" aria-live="polite"></p>
-    </article>`).join("");
+    </article>`;
+  }).join("");
   list.querySelectorAll(".slot-toggle").forEach(button => button.addEventListener("click", async () => {
     button.disabled = true;
     const feedback = button.closest("article")?.querySelector(".booking-feedback");
@@ -1060,7 +1110,12 @@ async function renderDoctorSlots(doctor) {
       .update({ is_available: button.dataset.next === "true" })
       .eq("id", button.dataset.id).eq("doctor_id", doctor.id);
     button.disabled = false;
-    if (error) { if (feedback) feedback.textContent = "تعذر تحديث الموعد."; return; }
+    if (error) {
+      if (feedback) feedback.textContent = String(error.message || "").includes("slot_has_booking")
+        ? "الموعد عليه حجز مؤكد. ألغِ الحجز الأول."
+        : "تعذر تحديث الموعد.";
+      return;
+    }
     await renderDoctorSlots(doctor);
   }));
 }
