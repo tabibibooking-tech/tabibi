@@ -1004,10 +1004,15 @@ $("slotCreateForm")?.addEventListener("submit", async event => {
     const rows = buildSlots(form, doctor.id);
     if (!rows.length) { feedback.textContent = "مفيش مواعيد جديدة في المدى ده. راجع الأيام والأوقات."; return; }
     if (rows.length > 200) { feedback.textContent = "العدد كبير (أكثر من ٢٠٠ موعد). قلّل المدة أو الأيام."; return; }
-    const { error } = await supabase.from("availability_slots")
-      .upsert(rows, { onConflict: "doctor_id,starts_at", ignoreDuplicates: true });
+    const { data: inserted, error } = await supabase.from("availability_slots")
+      .upsert(rows, { onConflict: "doctor_id,starts_at", ignoreDuplicates: true })
+      .select("id");
     if (error) { feedback.textContent = "تعذر إضافة المواعيد. جرّب تاني."; return; }
-    feedback.textContent = "تمت إضافة " + rows.length + " موعد متاح.";
+    const added = (inserted || []).length;
+    const already = rows.length - added;
+    feedback.textContent = added === 0
+      ? "المواعيد دي مضافة عندك بالفعل، مفيش جديد اتضاف."
+      : "تمت إضافة " + added + " موعد متاح." + (already > 0 ? " (" + already + " كانوا مضافة قبل كده)" : "");
     await renderDoctorSlots(doctor);
   } catch (error) {
     feedback.textContent = "حصل خطأ غير متوقع. جرّب تاني.";

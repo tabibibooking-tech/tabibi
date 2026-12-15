@@ -1,6 +1,12 @@
 -- Bulk availability upserts on (doctor_id, starts_at); the unique index for that
 -- already exists as availability_slots_unique_doctor_start, so nothing to add.
 
+-- Anonymous visitors read available slots through a policy that also evaluates
+-- "Patients can read slots they booked" for role public; that policy calls this
+-- function, and anon had no EXECUTE on it, so the whole public slot list failed
+-- with "permission denied for function tabibi_is_my_booked_slot".
+grant execute on function public.tabibi_is_my_booked_slot(uuid) to anon, authenticated;
+
 -- The repo migrations that add the review guards had never been applied to the
 -- live database: a doctor could update their own row and set license_verified,
 -- and an applicant could write their own review fields. Same definitions as
