@@ -262,8 +262,21 @@ async function loadSlots(doctor, card) {
     area.textContent = "لا توجد مواعيد متاحة حاليًا لهذا الطبيب.";
     return;
   }
+  // A signed-out visitor can see the times, but the booking form is not shown
+  // to them: it used to render anyway and answered "sign in first" after they
+  // had typed a name and phone, throwing their entry away.
+  if (!currentUser) {
+    area.innerHTML = `
+      <div class="auth-gate">
+        <p>المواعيد المتاحة (${data.length}) — عشان تبعت طلب حجز، سجّل دخولك الأول.</p>
+        <ul class="slot-preview">${data.map((slot) =>
+          `<li>${escapeHtml(formatDate(slot.starts_at))}</li>`).join("")}</ul>
+        <div class="auth-gate-actions"><button type="button" class="primary slot-auth">تسجيل الدخول</button></div>
+      </div>`;
+    area.querySelector(".slot-auth")?.addEventListener("click", () => scrollToAuth("login"));
+    return;
+  }
   area.innerHTML = `
-    ${currentUser ? "" : '<div class="auth-gate"><p>تقدر تشوف المواعيد المتاحة. عشان تبعت طلب حجز، سجّل دخولك الأول.</p><div class="auth-gate-actions"><button type="button" class="primary slot-auth">تسجيل الدخول</button></div></div>'}
     <label>اختر الموعد</label>
     <select class="slot-select">${data.map((slot) =>
       `<option value="${escapeHtml(slot.id)}">${escapeHtml(formatDate(slot.starts_at))}</option>`
@@ -273,7 +286,6 @@ async function loadSlots(doctor, card) {
     <label>ملاحظة اختيارية</label><textarea class="patient-note" maxlength="500" rows="2" placeholder="معلومة تساعد العيادة على تنظيم الموعد (بدون تفاصيل طبية حساسة)"></textarea>
     <button class="primary send-booking" type="button">إرسال طلب الحجز</button>
     <p class="booking-feedback" aria-live="polite"></p>`;
-  area.querySelector(".slot-auth")?.addEventListener("click", () => scrollToAuth("login"));
   area.querySelector(".send-booking").addEventListener("click", async () => {
     const feedback = area.querySelector(".booking-feedback");
     if (!currentUser) {
