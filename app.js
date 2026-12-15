@@ -1028,7 +1028,7 @@ $("doctorProfileForm")?.addEventListener("submit", async event => {
     const { data: mine } = await supabase.from("doctors").select("id").eq("user_id", currentUser.id).maybeSingle();
     if (mine?.id) {
       await supabase.from("doctor_specialties").delete().eq("doctor_id", mine.id);
-      const { error: specError } = await supabase.from("doctor_specialties").insert({ doctor_id: mine.id, specialty_id: Number(specId) });
+      const { error: specError } = await supabase.from("doctor_specialties").insert({ doctor_id: mine.id, specialty_id: specId });
       if (specError) {
         feedback.textContent = "اتحفظت البيانات، لكن التخصص مش اتحفظ. جرّب تاني.";
         return;
