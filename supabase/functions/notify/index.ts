@@ -68,7 +68,9 @@ Deno.serve(async (req) => {
 
   let body: { kind?: string; booking_id?: string; doctor_id?: string };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
-  const kind = body.kind === "cancelled" ? "cancelled" : body.kind === "tomorrow" ? "tomorrow" : "digest";
+  const kind = body.kind === "cancelled" ? "cancelled"
+    : body.kind === "monthly" ? "monthly"
+    : body.kind === "tomorrow" ? "tomorrow" : "digest";
 
   try {
     if (kind === "cancelled") {
@@ -87,6 +89,37 @@ Deno.serve(async (req) => {
         text: `حجزك اتلغى. الموعد: ${cairoTime(notice.starts_at)} مع ${notice.doctor_name}.`,
       });
       return json({ sent: true, kind, to: notice.patient_email });
+    }
+
+    if (kind === "monthly") {
+      const targets: string[] = body.doctor_id ? [body.doctor_id] : await rpc("tabibi_month_digest_targets", {});
+      const sent: string[] = [];
+      for (const doctorId of targets) {
+        const digest = await rpc("tabibi_month_digest", { p_doctor_id: doctorId });
+        if (!digest?.doctor_email) continue;
+        const monthLabel = new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" })
+          .format(new Date(digest.month + "-01T00:00:00"));
+        const areaLine = digest.area_name
+          ? `<p>في ${escapeHtml(digest.area_name)} الشهر ده: <strong>${digest.area_confirmed}</strong> حجز${digest.specialty_name ? `، ومنهم <strong>${digest.area_specialty_confirmed}</strong> في ${escapeHtml(digest.specialty_name)}` : ""}.</p>`
+          : "";
+        const line = digest.own_confirmed > 0
+          ? `<p>أفضل حاجة تعملها الشهر الجاي: انشر مواعيدك بدري، لأن المريض بيحجز أقرب وقت متاح.</p>`
+          : `<p>الشهر ده مفيهوش حجوزات على ملفك. لو مواعيدك مش منشورة، انشرها من لوحتك وهتبدأ تظهر للمرضى.</p>`;
+        await transporter.sendMail({
+          from: { name: FROM_NAME, address: GMAIL_USER },
+          to: digest.doctor_email,
+          subject: `ملخص ${monthLabel} على طبيبي بوكينج`,
+          html: shell(`ملخص ${escapeHtml(monthLabel)}`,
+            `<p>حجوزاتك اللي حصلت: <strong>${digest.own_confirmed}</strong></p>
+             <p>حجوزات اتلغت: <strong>${digest.own_cancelled}</strong></p>
+             ${areaLine}
+             ${line}`,
+            "افتح لوحة الطبيب"),
+          text: `ملخص ${monthLabel}: حجوزاتك ${digest.own_confirmed}، اتلغى ${digest.own_cancelled}.`,
+        });
+        sent.push(digest.doctor_email);
+      }
+      return json({ sent: sent.length, kind, to: sent });
     }
 
     const doctorIds: string[] = body.doctor_id
