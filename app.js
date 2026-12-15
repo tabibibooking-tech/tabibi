@@ -321,7 +321,7 @@ async function loadSlots(doctor, card) {
       feedback.textContent = "تعذر حفظ بيانات التواصل. حاول تسجيل الدخول مجددًا.";
       return;
     }
-    const { data: bookingId, error: bookingError } = await supabase.rpc("tabibi_book_slot", {
+    const { error: bookingError } = await supabase.rpc("tabibi_book_slot", {
       p_slot: area.querySelector(".slot-select").value,
       p_name: patientName,
       p_phone: patientPhone,
@@ -332,7 +332,6 @@ async function loadSlots(doctor, card) {
       return;
     }
     feedback.textContent = "تم تأكيد حجزك. الموعد بقى باسمك، والعيادة هتشوف بياناتك.";
-    await notifyDoctor(bookingId, "booking");
     area.querySelector(".send-booking").disabled = true;
     await loadUserPortals(currentUser);
   });
@@ -905,6 +904,7 @@ async function loadUserPortals(user) {
   if ($("doctorProfileForm")) $("doctorProfileForm").hidden = false;
   fillDoctorProfile(doctor);
   await renderDoctorSlots(doctor);
+  await renderDoctorNotifications(doctor);
   const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
     .select("id,patient_name,patient_phone,note,status,created_at,availability_slots(starts_at,ends_at)")
     .eq("doctor_id", doctor.id).order("created_at", { ascending: false }).limit(50);
@@ -1083,6 +1083,29 @@ $("slotCreateForm")?.addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+
+async function renderDoctorNotifications(doctor) {
+  const box = $("doctorNotifications");
+  if (!box) return;
+  const { data, error } = await supabase.from("doctor_notifications")
+    .select("id,body,created_at,read_at")
+    .eq("doctor_id", doctor.id)
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) { box.textContent = "تعذر تحميل الإشعارات."; return; }
+  if (!data?.length) { box.textContent = "مفيش إشعارات لسه. أي حجز جديد هيظهر هنا فورًا."; return; }
+  const unread = data.filter(row => !row.read_at).length;
+  box.innerHTML = `<p class="muted">${unread ? unread + " إشعار جديد" : "كله مقروء"}</p>` +
+    data.map(row => `
+      <article class="doctor-card">
+        <p>${escapeHtml(row.body)}</p>
+        <p class="muted">${escapeHtml(formatDate(row.created_at))}${row.read_at ? "" : " — جديد"}</p>
+      </article>`).join("");
+  if (unread) {
+    await supabase.from("doctor_notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("doctor_id", doctor.id).is("read_at", null);
+  }
+}
 
 async function renderDoctorSlots(doctor) {
   const list = $("doctorSlotList");
