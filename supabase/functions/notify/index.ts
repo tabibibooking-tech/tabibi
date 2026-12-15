@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  let body: { kind?: string; booking_id?: string; doctor_id?: string };
+  let body: { kind?: string; booking_id?: string; doctor_id?: string; batch?: number };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   const kind = body.kind === "cancelled" ? "cancelled"
     : body.kind === "monthly" ? "monthly"
@@ -92,7 +92,13 @@ Deno.serve(async (req) => {
     }
 
     if (kind === "monthly") {
-      const targets: string[] = body.doctor_id ? [body.doctor_id] : await rpc("tabibi_month_digest_targets", {});
+      // The provider's free tier is 300 a day, so a thousand doctors cannot all
+      // be written to on the first. The caller names the batch (day of month);
+      // every doctor still gets exactly one summary a month.
+      const size = 300;
+      const batch = Math.max(0, Number(body.batch ?? 0));
+      const all: string[] = body.doctor_id ? [body.doctor_id] : await rpc("tabibi_month_digest_targets", {});
+      const targets: string[] = body.doctor_id ? all : all.slice(batch * size, batch * size + size);
       const sent: string[] = [];
       for (const doctorId of targets) {
         const digest = await rpc("tabibi_month_digest", { p_doctor_id: doctorId });
