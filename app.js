@@ -312,6 +312,7 @@ async function loadSlots(doctor, card) {
     }
     feedback.textContent = "تم إرسال طلبك بنجاح. الطلب قيد مراجعة العيادة ولم يتأكد الموعد بعد.";
     area.querySelector(".send-booking").disabled = true;
+    await loadUserPortals(currentUser);
   });
 }
 
