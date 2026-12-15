@@ -55,3 +55,8 @@ drop trigger if exists tabibi_notify_booking_trg on public.booking_requests;
 create trigger tabibi_notify_booking_trg
   after insert on public.booking_requests
   for each row execute function public.tabibi_notify_booking();
+
+-- RLS policies decide which rows, grants decide whether the role may touch the
+-- table at all. Without these the portal said "تعذر تحميل الإشعارات".
+grant select, update on public.doctor_notifications to authenticated;
+grant select, insert, update, delete on public.doctor_notifications to service_role;
