@@ -19,13 +19,15 @@ begin
     'note', b.note,
     'starts_at', s.starts_at,
     'doctor_name', d.full_name,
-    'doctor_email', u.email
+    'doctor_email', u.email,
+    'patient_email', pu.email
   )
   into v
   from public.booking_requests b
   join public.doctors d on d.id = b.doctor_id
   left join public.availability_slots s on s.id = b.slot_id
   left join auth.users u on u.id = d.user_id
+  left join auth.users pu on pu.id = b.patient_user_id
   where b.id = p_booking_id;
   return v;
 end;

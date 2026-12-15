@@ -60,20 +60,33 @@ Deno.serve(async (req) => {
     return json({ error: "notice_failed", detail: await noticeResponse.text() }, 502);
   }
   const notice = await noticeResponse.json();
-  if (!notice || !notice.doctor_email) return json({ error: "no_recipient" }, 404);
+  // A new booking concerns the doctor; a cancellation is the doctor's doing, so
+  // it is the patient who has to hear about it.
+  const recipient = kind === "cancelled" ? notice?.patient_email : notice?.doctor_email;
+  if (!notice || !recipient) return json({ error: "no_recipient" }, 404);
 
   const when = cairoTime(notice.starts_at);
   const subject = kind === "cancelled"
     ? `إلغاء حجز — ${when}`
     : `حجز جديد على ملفك — ${when}`;
-  const html = `
+  const html = kind === "cancelled"
+    ? `
     <div dir="rtl" style="font-family:system-ui,Segoe UI,Tahoma,sans-serif;line-height:1.7;color:#1e2d24">
-      <h2 style="margin:0 0 12px">${kind === "cancelled" ? "حجز اتلغى" : "فيه حجز جديد على ملفك"}</h2>
+      <h2 style="margin:0 0 12px">حجزك اتلغى</h2>
+      <p>الموعد: <strong>${escapeHtml(when)}</strong></p>
+      <p>الطبيب: <strong>${escapeHtml(notice.doctor_name)}</strong></p>
+      <p>الموعد بقى متاح تاني، وتقدر تحجز موعد تاني من ملف الطبيب على المنصة.</p>
+      <p style="margin-top:20px"><a href="https://tabibibooking-tech.github.io/tabibi/">افتح دليل الأطباء</a></p>
+      <p style="color:#6b7280;font-size:13px">الرسالة دي من منصة طبيبي بوكينج.</p>
+    </div>`
+    : `
+    <div dir="rtl" style="font-family:system-ui,Segoe UI,Tahoma,sans-serif;line-height:1.7;color:#1e2d24">
+      <h2 style="margin:0 0 12px">فيه حجز جديد على ملفك</h2>
       <p>الموعد: <strong>${escapeHtml(when)}</strong></p>
       <p>المريض: <strong>${escapeHtml(notice.patient_name)}</strong></p>
       <p>التليفون: <a href="tel:${escapeHtml(notice.patient_phone)}">${escapeHtml(notice.patient_phone)}</a></p>
       ${notice.note ? `<p>ملاحظة المريض: ${escapeHtml(notice.note)}</p>` : ""}
-      <p>الموعد ${kind === "cancelled" ? "رجع متاح للمرضى تاني" : "محجوز باسم المريض ومش محتاج تأكيد منك"}.</p>
+      <p>الموعد محجوز باسم المريض ومش محتاج تأكيد منك.</p>
       <p style="margin-top:20px"><a href="https://tabibibooking-tech.github.io/tabibi/">افتح لوحة الطبيب</a></p>
       <p style="color:#6b7280;font-size:13px">الرسالة دي من منصة طبيبي بوكينج. لو حصل حجز بالغلط، تقدر تلغيه من لوحتك.</p>
     </div>`;
@@ -89,7 +102,7 @@ Deno.serve(async (req) => {
   try {
     await transporter.sendMail({
       from: { name: FROM_NAME, address: GMAIL_USER },
-      to: notice.doctor_email,
+      to: recipient,
       subject,
       html,
       text: html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
@@ -98,5 +111,5 @@ Deno.serve(async (req) => {
     return json({ error: "send_failed", detail: String(error).slice(0, 300) }, 502);
   }
 
-  return json({ sent: true, to: notice.doctor_email, kind });
+  return json({ sent: true, to: recipient, kind });
 });
