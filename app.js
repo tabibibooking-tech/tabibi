@@ -298,12 +298,12 @@ async function loadSlots(doctor, card) {
     <label>اسم المريض</label><input class="patient-name" maxlength="120" autocomplete="name" placeholder="الاسم بالكامل">
     <label>رقم الهاتف</label><input class="patient-phone" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="رقم للتواصل">
     <label>ملاحظة اختيارية</label><textarea class="patient-note" maxlength="500" rows="2" placeholder="معلومة تساعد العيادة على تنظيم الموعد (بدون تفاصيل طبية حساسة)"></textarea>
-    <button class="primary send-booking" type="button">إرسال طلب الحجز</button>
+    <button class="primary send-booking" type="button">تأكيد الحجز</button>
     <p class="booking-feedback" aria-live="polite"></p>`;
   area.querySelector(".send-booking").addEventListener("click", async () => {
     const feedback = area.querySelector(".booking-feedback");
     if (!currentUser) {
-      feedback.textContent = "سجّل الدخول أولًا ثم أعد إرسال طلب الحجز.";
+      feedback.textContent = "سجّل الدخول أولًا ثم احجز تاني.";
       $("authPanel")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
@@ -311,7 +311,7 @@ async function loadSlots(doctor, card) {
     const patientPhone = area.querySelector(".patient-phone").value.trim();
     const note = area.querySelector(".patient-note").value.trim();
     if (patientName.length < 2 || patientPhone.length < 7) {
-      feedback.textContent = "اكتب الاسم ورقم هاتف صحيحًا لإرسال الطلب.";
+      feedback.textContent = "اكتب الاسم ورقم هاتف صحيحًا لإتمام الحجز.";
       return;
     }
     const { error: profileError } = await supabase.from("patient_profiles").upsert({

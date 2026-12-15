@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="طبيبي بوكينج — منصة مصرية قيد الإطلاق تساعدك على العثور على التخصص الطبي المناسب والاستعداد لحجز موعد بسهولة.">
+<meta name="description" content="طبيبي بوكينج — منصة مصرية قيد الإطلاق تساعدك على العثور على التخصص الطبي المناسب وحجز موعد مباشرة من مواعيد الطبيب.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0b3d2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3d2e'/%3E%3Cpath d='M27 13h10v14h14v10H37v14H27V37H13V27h14z' fill='%23d4af37'/%3E%3C/svg%3E">
@@ -98,7 +98,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <div class="notice"><strong>إطلاق تجريبي قريبًا:</strong> نجهّز دليل الأطباء ووسائل الحجز بعد مراجعة بيانات العيادات. لن نعرض أسماء أو تقييمات أو أسعار غير موثقة.</div>
 
 <section class="auth-panel" id="authPanel">
-<h2>حسابك على طبيبي بوكينج</h2><p class="intro">أنشئ حسابًا أو سجّل الدخول لإرسال طلب حجز أو طلب انضمام ومتابعته.</p>
+<h2>حسابك على طبيبي بوكينج</h2><p class="intro">أنشئ حسابًا أو سجّل الدخول لحجز موعد أو إرسال طلب انضمام ومتابعته.</p>
 <div class="auth-tabs"><button type="button" id="authModeLogin" class="active">تسجيل الدخول</button><button type="button" id="authModeSignup">حساب جديد</button></div>
 <form id="authForm">
 <div id="signupNameWrap" hidden><label for="authFullName">الاسم بالكامل</label><input id="authFullName" autocomplete="name" maxlength="120" placeholder="الاسم بالكامل"></div>
@@ -152,7 +152,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
     <div class="steps">
       <article class="step"><span class="num">1</span><h3>ابحث عن التخصص</h3><p>اختر التخصص والمنطقة التي تناسبك.</p></article>
       <article class="step"><span class="num">2</span><h3>راجع بيانات الطبيب</h3><p>اطّلع على بيانات العيادة والخدمات ومواعيدها بعد التحقق منها.</p></article>
-      <article class="step"><span class="num">3</span><h3>اطلب موعدًا</h3><p>أرسل طلب الحجز من خلال وسيلة التواصل المعتمدة لدى العيادة.</p></article>
+      <article class="step"><span class="num">3</span><h3>احجز موعدك</h3><p>اختار الوقت المتاح عند الطبيب، والحجز بيتأكد فورًا وتظهر العيادة بحجزه.</article>
     </div>
   </section>
 
@@ -163,11 +163,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   </section>
 
   <section class="directory-panel" id="patientBookings" hidden>
-  <h2>طلبات الحجز الخاصة بي</h2><p class="intro">تابع حالة طلباتك وألغِ الطلب المعلق عند الحاجة.</p>
+  <h2>حجوزاتي</h2><p class="intro">شوف مواعيدك المؤكدة، وتقدر تلغي الحجز لو احتجت.</p>
   <div id="patientBookingList" class="doctor-list"></div>
 </section>
 <section class="directory-panel" id="doctorPortal" hidden>
-  <h2>لوحة الطبيب</h2><p class="intro">ملفك العام، ومواعيدك، وطلبات المرضى.</p>
+  <h2>لوحة الطبيب</h2><p class="intro">ملفك العام، ومواعيدك، وحجوزات المرضى.</p>
   <div id="doctorToday" class="doctor-today" hidden></div>
 
   <h3>ملفي العام</h3>
@@ -207,7 +207,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <div id="doctorSlotList" class="doctor-list"></div>
 
   <h3>الإشعارات</h3><div id="doctorNotifications" class="doctor-list"></div>
-  <h3>طلبات المرضى</h3><div id="doctorBookingList" class="doctor-list"></div>
+  <h3>الحجوزات</h3><div id="doctorBookingList" class="doctor-list"></div>
 </section>
 
 <section class="directory-panel" id="providerApply">
