@@ -106,3 +106,42 @@ drop trigger if exists tabibi_guard_booked_slot_trg on public.availability_slots
 create trigger tabibi_guard_booked_slot_trg
   before update on public.availability_slots
   for each row execute function public.tabibi_guard_booked_slot();
+
+-- 4. With confirmation gone, a patient must be able to cancel the booking they
+--    just made, not only a pending request. Everything else about this guard
+--    stays as it was: details are frozen, and a doctor still cannot touch a
+--    booking that is already closed.
+create or replace function public.guard_booking_request_update()
+returns trigger
+language plpgsql
+set search_path to ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_is_doctor boolean;
+begin
+  if v_user_id is null then raise exception 'Authentication required'; end if;
+  if (to_jsonb(new) - 'status' - 'updated_at') is distinct from
+     (to_jsonb(old) - 'status' - 'updated_at') then
+    raise exception 'Booking details cannot be changed after submission';
+  end if;
+
+  if old.patient_user_id = v_user_id then
+    if old.status not in ('pending','confirmed') or new.status <> 'cancelled' then
+      raise exception 'Patients may only cancel their own open requests';
+    end if;
+  else
+    select exists(select 1 from public.doctors d
+      where d.id=old.doctor_id and d.user_id=v_user_id) into v_is_doctor;
+    if not v_is_doctor then raise exception 'Not authorized'; end if;
+    if old.status='pending' and new.status not in ('confirmed','cancelled') then
+      raise exception 'Invalid transition from pending';
+    elsif old.status='confirmed' and new.status not in ('cancelled','completed') then
+      raise exception 'Invalid transition from confirmed';
+    elsif old.status not in ('pending','confirmed') then
+      raise exception 'This request can no longer be changed';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
