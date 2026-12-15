@@ -321,7 +321,7 @@ async function loadSlots(doctor, card) {
       feedback.textContent = "تعذر حفظ بيانات التواصل. حاول تسجيل الدخول مجددًا.";
       return;
     }
-    const { error: bookingError } = await supabase.rpc("tabibi_book_slot", {
+    const { data: bookingId, error: bookingError } = await supabase.rpc("tabibi_book_slot", {
       p_slot: area.querySelector(".slot-select").value,
       p_name: patientName,
       p_phone: patientPhone,
@@ -332,6 +332,7 @@ async function loadSlots(doctor, card) {
       return;
     }
     feedback.textContent = "تم تأكيد حجزك. الموعد بقى باسمك، والعيادة هتشوف بياناتك.";
+    await notifyDoctor(bookingId, "booking");
     area.querySelector(".send-booking").disabled = true;
     await loadUserPortals(currentUser);
   });
@@ -833,6 +834,18 @@ async function renderPharmacyApplications() {
  * Patient bookings and doctor portal
  * ------------------------------------------------------------------ */
 
+// The platform's own email to the doctor. The function looks the booking up
+// itself, so nothing here can change who is told or what it says.
+async function notifyDoctor(bookingId, kind) {
+  if (!bookingId) return;
+  try {
+    const { error } = await supabase.functions.invoke("notify", { body: { booking_id: bookingId, kind } });
+    if (error) console.warn("notification failed", error.message || error);
+  } catch (error) {
+    console.warn("notification failed", error);
+  }
+}
+
 async function updateBooking(id, newStatus, button) {
   button.disabled = true;
   const { error } = await supabase.rpc("update_booking_status", {
@@ -844,6 +857,7 @@ async function updateBooking(id, newStatus, button) {
     button.disabled = false;
     return;
   }
+  if (newStatus === "cancelled") await notifyDoctor(id, "cancelled");
   await loadUserPortals(currentUser);
 }
 
