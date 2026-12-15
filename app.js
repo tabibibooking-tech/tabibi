@@ -904,6 +904,7 @@ async function loadUserPortals(user) {
   if ($("doctorProfileForm")) $("doctorProfileForm").hidden = false;
   fillDoctorProfile(doctor);
   await renderDoctorToday(doctor);
+  await renderDoctorMonth(doctor);
   await renderDoctorSlots(doctor);
   await renderDoctorNotifications(doctor);
   const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
@@ -1151,6 +1152,28 @@ $("slotCreateForm")?.addEventListener("submit", async event => {
 
 // The doctor's reason to open the platform before a clinic day: what is waiting
 // for him tomorrow, names and phones first, with no click needed.
+// What the doctor is paying for, in one box: his month, and what his area and
+// specialty did. Every figure is a count of booking rows whose time has passed.
+async function renderDoctorMonth(doctor) {
+  const box = $("doctorMonth");
+  if (!box) return;
+  const { data, error } = await supabase.rpc("tabibi_doctor_month_summary", { p_doctor_id: doctor.id });
+  box.hidden = false;
+  if (error || !data) {
+    box.innerHTML = '<h3>ملخص الشهر</h3><p>تعذر تحميل ملخص الشهر.</p>';
+    return;
+  }
+  const monthLabel = new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" })
+    .format(new Date(data.month + "-01T00:00:00"));
+  box.innerHTML = `
+    <h3>ملخص ${escapeHtml(monthLabel)}</h3>
+    <div class="today-row"><span>حجوزاتك اللي حصلت</span><strong>${data.own_confirmed}</strong></div>
+    <div class="today-row"><span>حجوزات اتلغت</span><strong>${data.own_cancelled}</strong></div>
+    ${data.area_name ? `<div class="today-row"><span>حجوزات ${escapeHtml(data.area_name)} الشهر ده</span><strong>${data.area_confirmed}</strong></div>` : ""}
+    ${data.area_name && data.specialty_name ? `<div class="today-row"><span>${escapeHtml(data.specialty_name)} في ${escapeHtml(data.area_name)}</span><strong>${data.area_specialty_confirmed}</strong></div>` : ""}
+    <p class="muted">الأرقام دي محسوبة من الحجوزات اللي وقتها عدّى فعلًا، والحجوزات الملغية محسوبة لوحدها.</p>`;
+}
+
 async function renderDoctorToday(doctor) {
   const box = $("doctorToday");
   if (!box) return;
