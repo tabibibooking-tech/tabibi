@@ -887,7 +887,7 @@ async function loadUserPortals(user) {
   }
 
   const { data: doctor, error: doctorError } = await supabase.from("doctors")
-    .select("id,full_name,professional_title,governorate,city,phone_public,bio,consultation_fee,currency,is_active,license_verified")
+    .select("id,full_name,professional_title,governorate,city,governorate_id,area_id,phone_public,bio,consultation_fee,currency,is_active,license_verified")
     .eq("user_id", user.id).maybeSingle();
   const doctorPanel = $("doctorPortal");
   if (!doctorPanel) return;
@@ -931,16 +931,56 @@ async function loadUserPortals(user) {
  * Doctor portal: public profile, availability, and the slot list
  * ------------------------------------------------------------------ */
 
-function fillDoctorProfile(doctor) {
+// Governorate, area and specialty are lists, not free text: the same area typed
+// six ways is six pages and six different booking counts.
+let placesCache = null;
+
+async function loadPlaces() {
+  if (placesCache) return placesCache;
+  const [govs, areas, specs] = await Promise.all([
+    supabase.from("governorates").select("id,name_ar").order("sort_order"),
+    supabase.from("areas").select("id,governorate_id,name_ar").order("name_ar"),
+    supabase.from("specialties").select("id,name_ar").order("name_ar"),
+  ]);
+  placesCache = {
+    governorates: govs.data || [],
+    areas: areas.data || [],
+    specialties: specs.data || [],
+  };
+  return placesCache;
+}
+
+function fillAreaOptions(governorateId, selectedAreaId) {
+  const areaSelect = $("docArea");
+  if (!areaSelect) return;
+  const areas = (placesCache?.areas || []).filter(area => String(area.governorate_id) === String(governorateId));
+  areaSelect.innerHTML = '<option value="">اختار المنطقة</option>' +
+    areas.map(area => `<option value="${area.id}">${escapeHtml(area.name_ar)}</option>`).join("");
+  areaSelect.value = selectedAreaId ? String(selectedAreaId) : "";
+}
+
+async function fillDoctorProfile(doctor) {
   const form = $("doctorProfileForm");
   if (!form || !doctor) return;
   form.elements.fee.value = doctor.consultation_fee == null ? "" : String(doctor.consultation_fee);
   form.elements.title.value = doctor.professional_title || "";
-  form.elements.governorate.value = doctor.governorate || "";
-  form.elements.city.value = doctor.city || "";
   form.elements.phone.value = doctor.phone_public || "";
   form.elements.bio.value = doctor.bio || "";
+  const places = await loadPlaces();
+  const govSelect = $("docGovernorate");
+  govSelect.innerHTML = '<option value="">اختار المحافظة</option>' +
+    places.governorates.map(gov => `<option value="${gov.id}">${escapeHtml(gov.name_ar)}</option>`).join("");
+  govSelect.value = doctor.governorate_id ? String(doctor.governorate_id) : "";
+  fillAreaOptions(doctor.governorate_id, doctor.area_id);
+  const specSelect = $("docSpecialty");
+  specSelect.innerHTML = '<option value="">اختار التخصص</option>' +
+    places.specialties.map(spec => `<option value="${spec.id}">${escapeHtml(spec.name_ar)}</option>`).join("");
+  const { data: mine } = await supabase.from("doctor_specialties")
+    .select("specialty_id").eq("doctor_id", doctor.id).limit(1);
+  specSelect.value = mine?.[0]?.specialty_id ? String(mine[0].specialty_id) : "";
 }
+
+$("docGovernorate")?.addEventListener("change", event => fillAreaOptions(event.target.value, null));
 
 $("doctorProfileForm")?.addEventListener("submit", async event => {
   event.preventDefault();
@@ -955,13 +995,28 @@ $("doctorProfileForm")?.addEventListener("submit", async event => {
   }
   button.disabled = true;
   feedback.textContent = "جارٍ الحفظ...";
+  const places = await loadPlaces();
+  const govId = form.elements.governorate.value || null;
+  const areaId = form.elements.area.value || null;
+  const specId = form.elements.specialty.value || null;
+  const govName = places.governorates.find(gov => String(gov.id) === govId)?.name_ar || null;
+  const areaName = places.areas.find(area => String(area.id) === areaId)?.name_ar || null;
+  if (!govId || !areaId || !specId) {
+    feedback.textContent = "اختار التخصص والمحافظة والمنطقة.";
+    button.disabled = false;
+    return;
+  }
   try {
     const { error } = await supabase.from("doctors").update({
       consultation_fee: fee,
       currency: "EGP",
       professional_title: form.elements.title.value.trim() || null,
-      governorate: form.elements.governorate.value.trim() || null,
-      city: form.elements.city.value.trim() || null,
+      governorate_id: Number(govId),
+      area_id: Number(areaId),
+      // The text columns stay in step so the public card and the search keep
+      // working; the ids are the source of truth for browsing and counting.
+      governorate: govName,
+      city: areaName,
       phone_public: form.elements.phone.value.trim() || null,
       bio: form.elements.bio.value.trim() || null,
       updated_at: new Date().toISOString()
@@ -969,6 +1024,15 @@ $("doctorProfileForm")?.addEventListener("submit", async event => {
     if (error) {
       feedback.textContent = "تعذر حفظ البيانات. جرّب تاني.";
       return;
+    }
+    const { data: mine } = await supabase.from("doctors").select("id").eq("user_id", currentUser.id).maybeSingle();
+    if (mine?.id) {
+      await supabase.from("doctor_specialties").delete().eq("doctor_id", mine.id);
+      const { error: specError } = await supabase.from("doctor_specialties").insert({ doctor_id: mine.id, specialty_id: Number(specId) });
+      if (specError) {
+        feedback.textContent = "اتحفظت البيانات، لكن التخصص مش اتحفظ. جرّب تاني.";
+        return;
+      }
     }
     feedback.textContent = "تم حفظ بيانات ملفك، والسعر اللي كتبته هو اللي المرضى هيشوفوه.";
     await loadDoctors();

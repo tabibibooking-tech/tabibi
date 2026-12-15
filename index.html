@@ -175,8 +175,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <form id="doctorProfileForm" class="auth-fields">
     <div><label for="docFee">سعر الكشف (جنيه)</label><input id="docFee" name="fee" type="number" min="0" max="100000" step="5" inputmode="numeric" required></div>
     <div><label for="docTitle">المسمى المهني</label><input id="docTitle" name="title" maxlength="120"></div>
-    <div><label for="docGovernorate">المحافظة</label><input id="docGovernorate" name="governorate" maxlength="80"></div>
-    <div><label for="docCity">المدينة / المنطقة</label><input id="docCity" name="city" maxlength="80"></div>
+    <div><label for="docSpecialty">التخصص</label><select id="docSpecialty" name="specialty"></select></div>
+    <div><label for="docGovernorate">المحافظة</label><select id="docGovernorate" name="governorate"></select></div>
+    <div><label for="docArea">المنطقة</label><select id="docArea" name="area"></select></div>
     <div><label for="docPhone">رقم التواصل</label><input id="docPhone" name="phone" type="tel" maxlength="25"></div>
     <div><label for="docBio">نبذة مختصرة</label><textarea id="docBio" name="bio" maxlength="600" rows="3"></textarea></div>
     <button class="primary" type="submit">حفظ بيانات الملف</button>
