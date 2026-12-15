@@ -145,3 +145,26 @@ begin
   return new;
 end;
 $function$;
+
+-- 5. The guard must block only the doctor's own tap, not the system flipping the
+--    slot when a booking is written. As first written it also fired on that
+--    system update, which would have failed every booking made outside the
+--    booking function.
+create or replace function public.tabibi_guard_booked_slot()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $fn$
+begin
+  if old.is_available and not new.is_available
+     and exists (select 1 from public.doctors d where d.id = old.doctor_id and d.user_id = (select auth.uid()))
+     and exists (
+       select 1 from public.booking_requests b
+       where b.slot_id = old.id and b.status in ('confirmed','pending')
+     ) then
+    raise exception 'slot_has_booking' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$fn$;
