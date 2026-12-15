@@ -49,6 +49,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 .auth-gate-actions button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
 .auth-gate-actions .primary{background:var(--gold);color:#1e2d24}
 .auth-gate .slot-preview{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.doctor-today{background:#fff8df;border:1px solid #f0dfaa;border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.doctor-today h3{margin:0 0 10px;font-size:18px}
+.doctor-today .today-row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:7px 0;border-bottom:1px dashed #e8d9a8;font-size:15px}
+.doctor-today .today-row:last-child{border-bottom:0}
+.doctor-today .today-time{font-weight:800}
 .auth-gate .slot-preview li{background:#fff;border:1px solid #f0dfaa;border-radius:9px;padding:7px 9px;font-size:13px;text-align:center}
 .auth-gate-actions .auth-secondary{background:#fff}
 .signed-in{background:#eef3ef;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--green)}
@@ -163,6 +168,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 </section>
 <section class="directory-panel" id="doctorPortal" hidden>
   <h2>لوحة الطبيب</h2><p class="intro">ملفك العام، ومواعيدك، وطلبات المرضى.</p>
+  <div id="doctorToday" class="doctor-today" hidden></div>
 
   <h3>ملفي العام</h3>
   <p class="field-hint">السعر اللي تكتبه هنا هو اللي المريض بيشوفه ويدفعه في العيادة. المنصة مش بتاخد عمولة ومش بتزود عليه.</p>

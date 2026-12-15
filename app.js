@@ -903,6 +903,7 @@ async function loadUserPortals(user) {
   $("slotCreateForm").hidden = false;
   if ($("doctorProfileForm")) $("doctorProfileForm").hidden = false;
   fillDoctorProfile(doctor);
+  await renderDoctorToday(doctor);
   await renderDoctorSlots(doctor);
   await renderDoctorNotifications(doctor);
   const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
@@ -1083,6 +1084,36 @@ $("slotCreateForm")?.addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+
+// The doctor's reason to open the platform before a clinic day: what is waiting
+// for him tomorrow, names and phones first, with no click needed.
+async function renderDoctorToday(doctor) {
+  const box = $("doctorToday");
+  if (!box) return;
+  const cairoNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
+  const offset = Date.now() - cairoNow.getTime();
+  const start = new Date(cairoNow); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() + 1);
+  const end = new Date(start); end.setDate(end.getDate() + 1);
+  const from = new Date(start.getTime() + offset).toISOString();
+  const to = new Date(end.getTime() + offset).toISOString();
+  const { data, error } = await supabase.from("booking_requests")
+    .select("id,patient_name,patient_phone,status,availability_slots!inner(starts_at)")
+    .eq("doctor_id", doctor.id).eq("status", "confirmed")
+    .gte("availability_slots.starts_at", from).lt("availability_slots.starts_at", to)
+    .order("starts_at", { foreignTable: "availability_slots", ascending: true });
+  box.hidden = false;
+  if (error) { box.innerHTML = '<h3>مواعيد بكرة</h3><p>تعذر تحميل مواعيد بكرة.</p>'; return; }
+  if (!data?.length) {
+    box.innerHTML = '<h3>مواعيد بكرة</h3><p>مفيش حجوزات بكرة. كل حاجة تمام.</p>';
+    return;
+  }
+  box.innerHTML = `<h3>مواعيد بكرة (${data.length})</h3>` + data.map(row => `
+    <div class="today-row">
+      <span class="today-time">${escapeHtml(formatDate(row.availability_slots.starts_at))}</span>
+      <span>${escapeHtml(row.patient_name)}</span>
+      <a href="tel:${escapeHtml(String(row.patient_phone).replace(/[^0-9+]/g, ""))}">${escapeHtml(row.patient_phone)}</a>
+    </div>`).join("");
+}
 
 async function renderDoctorNotifications(doctor) {
   const box = $("doctorNotifications");
