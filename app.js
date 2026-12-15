@@ -853,7 +853,8 @@ async function loadUserPortals(user) {
   }
 
   const { data: doctor, error: doctorError } = await supabase.from("doctors")
-    .select("id,full_name,is_active,license_verified").eq("user_id", user.id).maybeSingle();
+    .select("id,full_name,professional_title,governorate,city,phone_public,bio,consultation_fee,currency,is_active,license_verified")
+    .eq("user_id", user.id).maybeSingle();
   const doctorPanel = $("doctorPortal");
   if (!doctorPanel) return;
   if (doctorError || !doctor) { doctorPanel.hidden = true; return; }
@@ -861,9 +862,14 @@ async function loadUserPortals(user) {
   if (!doctor.is_active || !doctor.license_verified) {
     $("doctorBookingList").textContent = "ملف الطبيب قيد مراجعة الإدارة والتحقق من الترخيص. ستظهر أدوات إدارة المواعيد بعد الاعتماد.";
     $("slotCreateForm").hidden = true;
+    if ($("doctorProfileForm")) $("doctorProfileForm").hidden = true;
+    if ($("doctorSlotList")) $("doctorSlotList").textContent = "";
     return;
   }
   $("slotCreateForm").hidden = false;
+  if ($("doctorProfileForm")) $("doctorProfileForm").hidden = false;
+  fillDoctorProfile(doctor);
+  await renderDoctorSlots(doctor);
   const { data: doctorRows, error: doctorBookingsError } = await supabase.from("booking_requests")
     .select("id,patient_name,patient_phone,note,status,created_at,availability_slots(starts_at,ends_at)")
     .eq("doctor_id", doctor.id).order("created_at", { ascending: false }).limit(50);
@@ -886,23 +892,161 @@ async function loadUserPortals(user) {
   list.querySelectorAll(".doctor-complete").forEach(button => button.addEventListener("click", () => updateBooking(button.dataset.id, "completed", button)));
 }
 
-$("slotCreateForm")?.addEventListener("submit", async event => {
+/* ------------------------------------------------------------------ *
+ * Doctor portal: public profile, availability, and the slot list
+ * ------------------------------------------------------------------ */
+
+function fillDoctorProfile(doctor) {
+  const form = $("doctorProfileForm");
+  if (!form || !doctor) return;
+  form.elements.fee.value = doctor.consultation_fee == null ? "" : String(doctor.consultation_fee);
+  form.elements.title.value = doctor.professional_title || "";
+  form.elements.governorate.value = doctor.governorate || "";
+  form.elements.city.value = doctor.city || "";
+  form.elements.phone.value = doctor.phone_public || "";
+  form.elements.bio.value = doctor.bio || "";
+}
+
+$("doctorProfileForm")?.addEventListener("submit", async event => {
   event.preventDefault();
-  const form = event.currentTarget, button = form.querySelector("button[type=submit]"), feedback = $("slotCreateFeedback");
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  const feedback = $("doctorProfileFeedback");
   if (!currentUser) { feedback.textContent = "سجّل دخولك أولًا."; return; }
-  const { data: doctor } = await supabase.from("doctors").select("id,is_active,license_verified").eq("user_id", currentUser.id).single();
-  if (!doctor || !doctor.is_active || !doctor.license_verified) { feedback.textContent = "لا يمكن إضافة مواعيد قبل اعتماد ملف الطبيب."; return; }
-  const starts = new Date(form.elements.startsAt.value), ends = new Date(form.elements.endsAt.value);
-  if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || starts <= new Date() || ends <= starts) {
-    feedback.textContent = "اختر بداية مستقبلية ونهاية بعد البداية.";
+  const fee = Number(form.elements.fee.value);
+  if (!Number.isFinite(fee) || fee < 0 || fee > 100000) {
+    feedback.textContent = "اكتب سعر كشف صحيح بالجنيه.";
     return;
   }
   button.disabled = true;
-  const { error } = await supabase.from("availability_slots").insert({ doctor_id: doctor.id, starts_at: starts.toISOString(), ends_at: ends.toISOString(), is_available: true });
-  feedback.textContent = error ? "تعذر إضافة الموعد. راجع الوقت وحاول مرة أخرى." : "تمت إضافة الموعد المتاح.";
-  if (!error) form.reset();
-  button.disabled = false;
+  feedback.textContent = "جارٍ الحفظ...";
+  try {
+    const { error } = await supabase.from("doctors").update({
+      consultation_fee: fee,
+      currency: "EGP",
+      professional_title: form.elements.title.value.trim() || null,
+      governorate: form.elements.governorate.value.trim() || null,
+      city: form.elements.city.value.trim() || null,
+      phone_public: form.elements.phone.value.trim() || null,
+      bio: form.elements.bio.value.trim() || null,
+      updated_at: new Date().toISOString()
+    }).eq("user_id", currentUser.id);
+    if (error) {
+      feedback.textContent = "تعذر حفظ البيانات. جرّب تاني.";
+      return;
+    }
+    feedback.textContent = "تم حفظ بيانات ملفك، والسعر اللي كتبته هو اللي المرضى هيشوفوه.";
+    await loadDoctors();
+  } finally {
+    button.disabled = false;
+  }
 });
+
+function slotRangeError(form) {
+  const from = form.elements.fromDate.value, to = form.elements.toDate.value;
+  if (!from || !to) return "اختار تاريخ البداية وتاريخ النهاية.";
+  const startDay = new Date(from + "T00:00:00"), endDay = new Date(to + "T00:00:00");
+  if (Number.isNaN(startDay.getTime()) || Number.isNaN(endDay.getTime())) return "التواريخ غير صحيحة.";
+  if (endDay < startDay) return "تاريخ النهاية لازم يكون بعد تاريخ البداية.";
+  const spanDays = Math.round((endDay - startDay) / 86400000) + 1;
+  if (spanDays > 62) return "أقصى مدة للمرة الواحدة شهرين. قسّمها على دفعتين.";
+  const [fh, fm] = form.elements.fromTime.value.split(":").map(Number);
+  const [th, tm] = form.elements.toTime.value.split(":").map(Number);
+  if (!Number.isFinite(fh) || !Number.isFinite(th)) return "اختار وقت البداية والنهاية.";
+  if (th * 60 + tm <= fh * 60 + fm) return "وقت النهاية لازم يكون بعد وقت البداية.";
+  if (!form.querySelectorAll("input[name=weekday]:checked").length) return "اختار يوم واحد على الأقل من أيام الأسبوع.";
+  return null;
+}
+
+function buildSlots(form, doctorId) {
+  const startDay = new Date(form.elements.fromDate.value + "T00:00:00");
+  const endDay = new Date(form.elements.toDate.value + "T00:00:00");
+  const [fh, fm] = form.elements.fromTime.value.split(":").map(Number);
+  const [th, tm] = form.elements.toTime.value.split(":").map(Number);
+  const minutes = Number(form.elements.slotMinutes.value) || 20;
+  const days = [...form.querySelectorAll("input[name=weekday]:checked")].map(input => Number(input.value));
+  const now = Date.now();
+  const rows = [];
+  for (let day = new Date(startDay); day <= endDay; day.setDate(day.getDate() + 1)) {
+    if (!days.includes(day.getDay())) continue;
+    for (let minute = fh * 60 + fm; minute + minutes <= th * 60 + tm; minute += minutes) {
+      const starts = new Date(day);
+      starts.setHours(Math.floor(minute / 60), minute % 60, 0, 0);
+      if (starts.getTime() <= now) continue;
+      rows.push({
+        doctor_id: doctorId,
+        starts_at: starts.toISOString(),
+        ends_at: new Date(starts.getTime() + minutes * 60000).toISOString(),
+        is_available: true
+      });
+    }
+  }
+  return rows;
+}
+
+$("slotCreateForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  const feedback = $("slotCreateFeedback");
+  if (!currentUser) { feedback.textContent = "سجّل دخولك أولًا."; return; }
+  const problem = slotRangeError(form);
+  if (problem) { feedback.textContent = problem; return; }
+  button.disabled = true;
+  feedback.textContent = "جارٍ إضافة المواعيد...";
+  try {
+    const { data: doctor } = await supabase.from("doctors")
+      .select("id,is_active,license_verified").eq("user_id", currentUser.id).maybeSingle();
+    if (!doctor || !doctor.is_active || !doctor.license_verified) {
+      feedback.textContent = "لا يمكن إضافة مواعيد قبل اعتماد ملف الطبيب.";
+      return;
+    }
+    const rows = buildSlots(form, doctor.id);
+    if (!rows.length) { feedback.textContent = "مفيش مواعيد جديدة في المدى ده. راجع الأيام والأوقات."; return; }
+    if (rows.length > 200) { feedback.textContent = "العدد كبير (أكثر من ٢٠٠ موعد). قلّل المدة أو الأيام."; return; }
+    const { error } = await supabase.from("availability_slots")
+      .upsert(rows, { onConflict: "doctor_id,starts_at", ignoreDuplicates: true });
+    if (error) { feedback.textContent = "تعذر إضافة المواعيد. جرّب تاني."; return; }
+    feedback.textContent = "تمت إضافة " + rows.length + " موعد متاح.";
+    await renderDoctorSlots(doctor);
+  } catch (error) {
+    feedback.textContent = "حصل خطأ غير متوقع. جرّب تاني.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function renderDoctorSlots(doctor) {
+  const list = $("doctorSlotList");
+  if (!list) return;
+  list.textContent = "جارٍ تحميل مواعيدك...";
+  const { data, error } = await supabase.from("availability_slots")
+    .select("id,starts_at,is_available")
+    .eq("doctor_id", doctor.id)
+    .gt("starts_at", new Date().toISOString())
+    .order("starts_at").limit(200);
+  if (error) { list.textContent = "تعذر تحميل مواعيدك."; return; }
+  if (!data?.length) { list.textContent = "مفيش مواعيد قادمة. أضف مواعيد من الفورم فوق."; return; }
+  list.innerHTML = data.map(slot => `
+    <article class="doctor-card">
+      <p>${escapeHtml(formatDate(slot.starts_at))}</p>
+      <p>الحالة: <strong>${slot.is_available ? "متاح للمرضى" : "مخفي عن المرضى"}</strong></p>
+      <button class="auth-secondary slot-toggle" data-id="${escapeHtml(slot.id)}" data-next="${slot.is_available ? "false" : "true"}" type="button">
+        ${slot.is_available ? "إخفاء عن المرضى" : "إظهار للمرضى"}
+      </button>
+      <p class="booking-feedback" aria-live="polite"></p>
+    </article>`).join("");
+  list.querySelectorAll(".slot-toggle").forEach(button => button.addEventListener("click", async () => {
+    button.disabled = true;
+    const feedback = button.closest("article")?.querySelector(".booking-feedback");
+    const { error } = await supabase.from("availability_slots")
+      .update({ is_available: button.dataset.next === "true" })
+      .eq("id", button.dataset.id).eq("doctor_id", doctor.id);
+    button.disabled = false;
+    if (error) { if (feedback) feedback.textContent = "تعذر تحديث الموعد."; return; }
+    await renderDoctorSlots(doctor);
+  }));
+}
 
 /* ------------------------------------------------------------------ *
  * Boot

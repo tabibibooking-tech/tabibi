@@ -67,6 +67,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
 .reject-box textarea{width:100%;border:1px solid #d9e1da;border-radius:10px;padding:9px;font:inherit;min-height:66px}
 .status-chip{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800}
 .status-pending{background:#fff3d6;color:#6b5310}.status-approved{background:#e3f2e7;color:#0b6b34}.status-rejected{background:#fbe6e6;color:#a12b2b}.status-needs_info{background:#e8eefb;color:#28457f}
+.weekday-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1}
+.weekday-box>span{font-weight:700}
+.weekday-box label{display:inline-flex;gap:4px;align-items:center;font-weight:400}
 </style>
 </head>
 <body>
@@ -157,12 +160,44 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:25px 15px;bor
   <div id="patientBookingList" class="doctor-list"></div>
 </section>
 <section class="directory-panel" id="doctorPortal" hidden>
-  <h2>لوحة الطبيب</h2><p class="intro">إدارة المواعيد المتاحة ومراجعة طلبات المرضى.</p>
+  <h2>لوحة الطبيب</h2><p class="intro">ملفك العام، ومواعيدك، وطلبات المرضى.</p>
+
+  <h3>ملفي العام</h3>
+  <p class="field-hint">السعر اللي تكتبه هنا هو اللي المريض بيشوفه ويدفعه في العيادة. المنصة مش بتاخد عمولة ومش بتزود عليه.</p>
+  <form id="doctorProfileForm" class="auth-fields">
+    <div><label for="docFee">سعر الكشف (جنيه)</label><input id="docFee" name="fee" type="number" min="0" max="100000" step="5" inputmode="numeric" required></div>
+    <div><label for="docTitle">المسمى المهني</label><input id="docTitle" name="title" maxlength="120"></div>
+    <div><label for="docGovernorate">المحافظة</label><input id="docGovernorate" name="governorate" maxlength="80"></div>
+    <div><label for="docCity">المدينة / المنطقة</label><input id="docCity" name="city" maxlength="80"></div>
+    <div><label for="docPhone">رقم التواصل</label><input id="docPhone" name="phone" type="tel" maxlength="25"></div>
+    <div><label for="docBio">نبذة مختصرة</label><textarea id="docBio" name="bio" maxlength="600" rows="3"></textarea></div>
+    <button class="primary" type="submit">حفظ بيانات الملف</button>
+  </form>
+  <p id="doctorProfileFeedback" aria-live="polite"></p>
+
+  <h3>إضافة مواعيد</h3>
+  <p class="field-hint">اختار المدة وأيام الأسبوع، والمواعيد هتتضاف كلها مرة واحدة.</p>
   <form id="slotCreateForm" class="auth-fields">
-    <div><label for="slotStartsAt">بداية الموعد</label><input id="slotStartsAt" name="startsAt" type="datetime-local" required></div>
-    <div><label for="slotEndsAt">نهاية الموعد</label><input id="slotEndsAt" name="endsAt" type="datetime-local" required></div>
-    <button class="primary" type="submit">إضافة موعد متاح</button>
+    <div><label for="slotFromDate">من تاريخ</label><input id="slotFromDate" name="fromDate" type="date" required></div>
+    <div><label for="slotToDate">إلى تاريخ</label><input id="slotToDate" name="toDate" type="date" required></div>
+    <div><label for="slotFromTime">من ساعة</label><input id="slotFromTime" name="fromTime" type="time" required value="17:00"></div>
+    <div><label for="slotToTime">إلى ساعة</label><input id="slotToTime" name="toTime" type="time" required value="21:00"></div>
+    <div><label for="slotMinutes">مدة الموعد</label><select id="slotMinutes" name="slotMinutes"><option value="15">١٥ دقيقة</option><option value="20" selected>٢٠ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option><option value="60">ساعة</option></select></div>
+    <div class="weekday-box"><span>أيام الأسبوع</span>
+      <label><input type="checkbox" name="weekday" value="6"> السبت</label>
+      <label><input type="checkbox" name="weekday" value="0"> الأحد</label>
+      <label><input type="checkbox" name="weekday" value="1"> الاثنين</label>
+      <label><input type="checkbox" name="weekday" value="2"> الثلاثاء</label>
+      <label><input type="checkbox" name="weekday" value="3"> الأربعاء</label>
+      <label><input type="checkbox" name="weekday" value="4"> الخميس</label>
+      <label><input type="checkbox" name="weekday" value="5"> الجمعة</label>
+    </div>
+    <button class="primary" type="submit">إضافة المواعيد</button>
   </form><p id="slotCreateFeedback" aria-live="polite"></p>
+
+  <h3>مواعيدي القادمة</h3>
+  <div id="doctorSlotList" class="doctor-list"></div>
+
   <h3>طلبات المرضى</h3><div id="doctorBookingList" class="doctor-list"></div>
 </section>
 
