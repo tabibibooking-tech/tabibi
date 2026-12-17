@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar-IQ" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طبيبي بوكينج | العراق وكردستان — تسويق طبي للمستشفيات والعيادات</title>
+<meta name="description" content="طبيبي بوكينج في العراق وكردستان: محتوى عربي يوصل للمريض، وطريق مباشر لحجز الموعد في المستشفى أو العيادة، ورقم واحد نقيسه — عدد الحجوزات المؤكدة.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3d2e'/%3E%3Cpath d='M27 13h10v14h14v10H37v14H27V37H13V27h14z' fill='%23d4af37'/%3E%3C/svg%3E">
+<style>
+:root{--green:#0b3d2e;--green2:#145b43;--gold:#d4af37;--cream:#f5f5ef;--ink:#18251f;--muted:#64736b;--line:#e4e9e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8}
+a{color:inherit}
+header{background:linear-gradient(135deg,var(--green),#092d23);color:#fff;padding:18px 20px 30px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:26px}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--green);display:grid;place-items:center;font-size:24px}
+header p{max-width:680px;margin:12px auto 0;color:#e0ebe5;font-size:16px}
+.lang{display:flex;gap:8px;justify-content:center;margin:16px auto 0;flex-wrap:wrap}
+.lang button{border:1px solid #4c7565;background:transparent;color:#e8f0eb;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1e2d24}
+main{max-width:1000px;margin:auto;padding:0 18px 40px}
+section{margin:26px 0}
+h1{font-size:30px;margin:22px 0 10px;line-height:1.35}
+h2{font-size:23px;margin:0 0 10px}
+h3{font-size:17px;margin:6px 0}
+.lead{color:var(--muted);font-size:16px;margin:0 0 18px;max-width:740px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}
+.card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.card .emoji{font-size:26px}
+ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.clean li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.step{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
+.num{display:inline-grid;place-items:center;background:#e5eee8;color:var(--green);width:30px;height:30px;border-radius:50%;font-weight:900}
+.note{background:#fff8df;border:1px solid #f0dfaa;border-radius:13px;padding:12px 15px;color:#5e4a16;font-size:14px}
+.contact{background:var(--green);color:#fff;border-radius:20px;padding:24px;margin:30px 0}
+.contact h2{color:#fff;margin:0 0 6px}
+.contact p{color:#dbe8e1;margin:6px 0}
+.contact-lines{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:800;font-size:17px;margin:10px 0 16px!important}
+.contact-lines a{color:#f5e6b4;text-decoration:none}
+.primary{display:inline-block;border:0;border-radius:11px;background:var(--gold);color:#1e2d24;padding:12px 20px;font:inherit;font-weight:800;text-decoration:none}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 15px;border-top:1px solid var(--line)}
+footer a{text-decoration:none;font-weight:700;color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:560px){h1{font-size:24px}h2{font-size:20px}.contact-lines{font-size:15px}header p{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">✚</span><span>طبيبي <small style="font-size:13px;color:#e6d28a">TABIBI BOOKING</small></span></div>
+  <div class="lang" role="group" aria-label="اللغة / زمان">
+    <button type="button" id="langAr" aria-pressed="true">العربية العراقية</button>
+    <button type="button" id="langCkb" aria-pressed="false">کوردی</button>
+  </div>
+  <p id="heroAr">العراق وكردستان — تسويق طبي للمستشفيات والعيادات.</p>
+  <p id="heroCkb" hidden>عێراق و کوردستان — بازاڕگەریی پزیشکی بۆ نەخۆشخانە و کلینیکەکان.</p>
+</header>
+
+<main>
+<div id="bodyAr">
+  <h1>بنجيب مرضى للمستشفيات والعيادات في العراق وكردستان</h1>
+  <p class="lead">طبيبي بوكينج شركة تسويق طبي. بنكتب محتوى عربي بيوصل للمريض اللي بيدور على علاج، وبنوصّله لموعد في مستشفى أو عيادة، وبنقيس النتيجة برقم واحد: عدد الحجوزات المؤكدة اللي وصلتلك.</p>
+
+  <section>
+    <h2>شنو بنعمل</h2>
+    <div class="grid">
+      <article class="card"><div class="emoji">📝</div><h3>محتوى عربي يوصل للمريض</h3><p>محتوى وصفحات بالعربي بتجاوب على سؤال المريض قبل ما يحجز: التخصص، الحالة، والخطوة اللي بعدها.</p></article>
+      <article class="card"><div class="emoji">📅</div><h3>طريق مباشر للحجز</h3><p>المريض بيشوف المواعيد المتاحة ويحجز بنفسه، والحجز بيتأكد في نفس اللحظة بدون مكالمات ولا انتظار.</p></article>
+      <article class="card"><div class="emoji">📊</div><h3>رقم واحد نقيسه</h3><p>عدد الحجوزات المؤكدة اللي وصلت للمستشفى أو العيادة، محسوب من الحجوزات نفسها مش من تقديرات.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>مين بنستهدف</h2>
+    <p class="lead">بنشتغل على الحالات اللي المريض بيدور عليها بالعربي قبل ما يسافر أو يدفع. من ضمنها:</p>
+    <ul class="clean">
+      <li>جراحة الجهاز الهضمي والمناظير</li>
+      <li>العلاج الطبيعي وإعادة التأهيل</li>
+      <li>الفحوصات والتحاليل والأشعة المكلفة</li>
+      <li>الأشعة التداخلية</li>
+      <li>أطفال الأنابيب وعلاج تأخر الحمل</li>
+      <li>العظام والعمود الفقري</li>
+      <li>العيون والليزر</li>
+      <li>الأسنان والتجميل</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>شنو بيوصلك</h2>
+    <div class="grid">
+      <article class="card"><h3>محتوى عربي موجّه</h3><p>صفحات ومحتوى بالعربي بتوصل للمريض اللي بيدور على التخصص ده، مش إعلان عام.</p></article>
+      <article class="card"><h3>حجز من غير مكالمات</h3><p>المريض بيحجز وقت من المواعيد اللي تنشرها، والموعد بيتأكد فورًا ويظهر عندك.</p></article>
+      <article class="card"><h3>أرقام شهرية</h3><p>كل شهر بيوصلك ملخص: كام حجز مؤكد عندك، وكام في منطقتك وتخصصك، وكام اتلغى — من غير مبالغة.</p></article>
+      <article class="card"><h3>من غير التزام طويل</h3><p>بنبدأ بفترة تجربة، وبنكمل لو الأرقام تستاهل. مفيش عقود طويلة ولا رسوم على الحجز.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>كيف نبدأ</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>نتفق على التخصصات</h3><p>بنجهّز المحتوى للتخصصات اللي عايز تجيب مرضى لها، مش لكل حاجة مرة واحدة.</p></div>
+      <div class="step"><span class="num">2</span><h3>نجهّز الحجز</h3><p>بننشر مواعيدك المتاحة، والمريض بيحجز بنفسه، والحجز بيتأكد في نفس اللحظة.</p></div>
+      <div class="step"><span class="num">3</span><h3>نقيس ونكمّل</h3><p>بعد أول شهر بنشوف عدد الحجوزات المؤكدة، وبنكمّل على اللي بيجيب نتيجة.</p></div>
+    </div>
+    <p class="note">الصفحة دي عن العراق وكردستان. الموقع المصري منفصل، ومفيش هنا دليل أطباء لأننا مش بنعرض أسماء قبل ما يكون فيه اتفاق حقيقي مع المستشفى.</p>
+  </section>
+
+  <section class="contact">
+    <h2>نتكلم؟</h2>
+    <p>للمستشفيات والعيادات والمراكز الطبية في العراق وكردستان:</p>
+    <p class="contact-lines">
+      <a href="tel:+201212392128" dir="ltr">+20 121 239 2128</a>
+      <span aria-hidden="true">·</span>
+      <a href="mailto:tabibibooking@gmail.com" dir="ltr">tabibibooking@gmail.com</a>
+    </p>
+    <a class="primary" href="https://wa.me/201212392128" rel="noopener">كلّمنا على واتساب</a>
+  </section>
+</div>
+
+<div id="bodyCkb" hidden lang="ckb">
+  <h1>ئێمە نەخۆش بۆ نەخۆشخانە و کلینیکەکان لە عێراق و کوردستان دەهێنین</h1>
+  <p class="lead">طبیبی بوکینگ کۆمپانیایەکی بازاڕگەریی پزیشکییە. ناوەڕۆکی عەرەبی دەنووسین کە دەگاتە نەخۆش، نەخۆش دەگەیەنین بە کاتێکی حجزکراو لە نەخۆشخانە یان کلینیک، و ئەنجام بە یەک ژمارە دەپێوین: ژمارەی حجزە دڵنیاکراوەکان.</p>
+
+  <section>
+    <h2>چی دەکەین</h2>
+    <div class="grid">
+      <article class="card"><div class="emoji">📝</div><h3>ناوەڕۆکی عەرەبی</h3><p>لاپەڕە و ناوەڕۆکی عەرەبی کە وەڵامی پرسیاری نەخۆش دەداتەوە پێش حجزکردن.</p></article>
+      <article class="card"><div class="emoji">📅</div><h3>ڕێگای ڕاستەوخۆ بۆ حجز</h3><p>نەخۆش کاتە بەردەستەکان دەبینێت و خۆی حجز دەکات، و حجزەکە دەستبەجێ دڵنیا دەکرێت.</p></article>
+      <article class="card"><div class="emoji">📊</div><h3>یەک ژمارە دەپێوین</h3><p>ژمارەی ئەو حجزانەی کە دڵنیا کراون و گەیشتوون بە نەخۆشخانە، لە خودی حجزەکانەوە هەژمار دەکرێت.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>ئامانجمان کێیە</h2>
+    <p class="lead">کار لەسەر ئەو حاڵەتانە دەکەین کە نەخۆش بە عەرەبی بەدوایاندا دەگەڕێت، پێش سەفەر یان پارەدان. بۆ نموونە:</p>
+    <ul class="clean">
+      <li>نەشتەرگەری کۆئەندامی هەرس و ئەندۆسکۆپی</li>
+      <li>فیزیۆتێراپی و چاکبوونەوە</li>
+      <li>پشکنین و تاقیکردنەوە و تیشکی گران</li>
+      <li>تیشکی دەستێوەردەر</li>
+      <li>منالەیی و چارەسەری دواکەوتنی دووگیانی</li>
+      <li>ئێسک و بڕبڕەی پشت</li>
+      <li>چاو و لێزەر</li>
+      <li>ددان و جوانکاری</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>چی دەگاتە دەستت</h2>
+    <div class="grid">
+      <article class="card"><h3>ناوەڕۆکی عەرەبی ئاراستەکراو</h3><p>لاپەڕە و ناوەڕۆک بۆ ئەو نەخۆشەی بەدوای ئەم پسپۆڕییەدا دەگەڕێت.</p></article>
+      <article class="card"><h3>حجز بەبێ تەلەفۆن</h3><p>نەخۆش کاتێک هەڵدەبژێرێت لەو کاتانەی بڵاوی دەکەیتەوە، و حجزەکە دەستبەجێ دڵنیا دەکرێت.</p></article>
+      <article class="card"><h3>ژمارە مانگانە</h3><p>هەر مانگێک پوختەیەکت بۆ دێت: چەند حجزی دڵنیاکراو، چەند لە ناوچە و پسپۆڕییەکەتدا، و چەند هەڵوەشێنراوە.</p></article>
+      <article class="card"><h3>بەبێ پابەندبوونی درێژ</h3><p>بە ماوەیەکی تاقیکردنەوە دەست پێدەکەین، و بەردەوام دەبین ئەگەر ژمارەکان شایستە بوون.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>چۆن دەست پێدەکەین</h2>
+    <div class="steps">
+      <div class="step"><span class="num">١</span><h3>لەسەر پسپۆڕییەکان دەگەڕێین</h3><p>ناوەڕۆک بۆ ئەو پسپۆڕییانە ئامادە دەکەین کە دەتەوێت نەخۆشیان بۆ بێت.</p></div>
+      <div class="step"><span class="num">٢</span><h3>حجز ئامادە دەکەین</h3><p>کاتە بەردەستەکانت بڵاو دەکەینەوە، نەخۆش خۆی حجز دەکات، و حجزەکە دەستبەجێ دڵنیا دەکرێت.</p></div>
+      <div class="step"><span class="num">٣</span><h3>دەپێوین و بەردەوام دەبین</h3><p>دوای یەکەم مانگ ژمارەی حجزە دڵنیاکراوەکان دەبینین، و لەسەر ئەوە بەردەوام دەبین کە ئەنجامی هەیە.</p></div>
+    </div>
+    <p class="note">ئەم لاپەڕەیە بۆ عێراق و کوردستانە. ماڵپەڕی میسری جیایە، و لێرەدا لیستی پزیشکان نییە چونکە ناو نادەین پێش ئەوەی ڕێککەوتنێکی ڕاستەقینە لەگەڵ نەخۆشخانە هەبێت.</p>
+  </section>
+
+  <section class="contact">
+    <h2>قسە بکەین؟</h2>
+    <p>بۆ نەخۆشخانە و کلینیک و سەنتەرە پزیشکییەکان لە عێراق و کوردستان:</p>
+    <p class="contact-lines">
+      <a href="tel:+201212392128" dir="ltr">+20 121 239 2128</a>
+      <span aria-hidden="true">·</span>
+      <a href="mailto:tabibibooking@gmail.com" dir="ltr">tabibibooking@gmail.com</a>
+    </p>
+    <a class="primary" href="https://wa.me/201212392128" rel="noopener">لە واتساپ پەیوەندیمان پێوە بکە</a>
+  </section>
+</div>
+
+<footer>
+  <a href="./index.html">الموقع المصري / ماڵپەڕی میسری</a> · <a href="./doctors.html">للأطباء</a>
+</footer>
+</main>
+
+<script>
+(function(){
+  var ar=document.getElementById('bodyAr'), ckb=document.getElementById('bodyCkb');
+  var heroAr=document.getElementById('heroAr'), heroCkb=document.getElementById('heroCkb');
+  var bAr=document.getElementById('langAr'), bCkb=document.getElementById('langCkb');
+  function show(which){
+    var isAr = which==='ar';
+    ar.hidden=!isAr; ckb.hidden=isAr;
+    heroAr.hidden=!isAr; heroCkb.hidden=isAr;
+    bAr.setAttribute('aria-pressed', String(isAr));
+    bCkb.setAttribute('aria-pressed', String(!isAr));
+    document.documentElement.lang = isAr ? 'ar-IQ' : 'ckb';
+    document.title = isAr
+      ? 'طبيبي بوكينج | العراق وكردستان — تسويق طبي للمستشفيات والعيادات'
+      : 'طبیبی بوکینگ | عێراق و کوردستان — بازاڕگەریی پزیشکی';
+  }
+  bAr.addEventListener('click', function(){ show('ar'); });
+  bCkb.addEventListener('click', function(){ show('ckb'); });
+})();
+</script>
+</body>
+</html>
