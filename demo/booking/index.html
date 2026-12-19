@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>نموذج حجز موعد | طبيبي بوكينج</title>
+<style>
+:root{--green:#0b3d2e;--gold:#d4af37;--cream:#f5f5ef;--ink:#18251f;--muted:#56665e;--line:#e4e9e3}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+[hidden]{display:none!important}header{background:var(--green);color:white;text-align:center;padding:16px 16px 20px;font-size:22px;font-weight:800}header span{display:block;font-size:14px;color:#fff0b8;font-weight:700;margin-bottom:2px}
+main{max-width:510px;margin:0 auto;padding:22px 16px 36px}h1{font-size:23px;line-height:1.3;margin:0 0 8px}.intro{font-size:14px;color:var(--muted);margin:0 0 16px}
+.doctor-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}.doctor-card h2{margin:0;font-size:18px;line-height:1.4}.doctor-card p{margin:7px 0;color:var(--muted);font-size:14px}.doctor-card-head{display:flex;align-items:center;gap:10px}.doctor-avatar{width:42px;height:42px;border-radius:13px;background:#e5eee8;color:var(--green);display:grid;place-items:center;font-size:23px}.doctor-card .fee{font-weight:800;color:var(--green)}
+.primary{border:0;border-radius:11px;background:var(--gold);color:#1e2d24;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;width:100%}.slot-area{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}label{display:block;font-weight:700;font-size:14px;margin-top:8px}input,select{display:block;width:100%;min-width:0;padding:10px;border:1px solid #cbd8ce;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;margin:3px 0 9px}input[readonly]{background:#f5f7f4}.slot-area button{margin-top:6px}.doctor-card .success{background:#e5eee8;border-radius:11px;padding:12px;color:var(--green);font-weight:650}.secondary{background:#eef3ef;border:1px solid #cbd8ce;border-radius:10px;padding:10px;color:var(--green);cursor:pointer;font:inherit;font-weight:750;width:100%}:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><span>نموذج تجريبي</span>طبيبي بوكينج</header>
+<main>
+  <h1>جرّب حجز موعد</h1>
+  <p class="intro">الطبيب والمواعيد للتوضيح فقط. التجربة لا تحتاج حسابًا ولا ترسل أو تحفظ أي بيانات.</p>
+  <article class="doctor-card">
+    <div class="doctor-card-head"><span class="doctor-avatar" aria-hidden="true">✚</span><div><h2>طبيب في النموذج</h2><p>أخصائي طب الأسرة</p></div></div>
+    <p>القاهرة</p><p>طب الأسرة</p><p class="fee">الكشف: يُحدد لدى العيادة</p>
+    <button class="primary" type="button" id="show-times" aria-controls="time-panel" aria-expanded="false">عرض المواعيد المتاحة</button>
+    <div class="slot-area" id="time-panel" hidden>
+      <label for="slot">اختر موعدًا تجريبيًا</label>
+      <select id="slot"></select>
+      <p>هنستخدم البيانات التجريبية دي بدل اسمك أو رقمك.</p>
+      <label for="sample-name">اسم المريض</label><input id="sample-name" value="زائر تجريبي" readonly>
+      <label for="sample-phone">رقم الهاتف</label><input id="sample-phone" value="رقم تجريبي غير قابل للاتصال" readonly>
+      <button class="primary" type="button" id="book-demo">تأكيد الحجز التجريبي</button>
+    </div>
+    <div class="slot-area" id="result-panel" hidden>
+      <p class="success" id="result" role="status" tabindex="-1"></p>
+      <button class="secondary" type="button" id="restart">جرّب موعدًا تاني</button>
+    </div>
+    <noscript><p>فعّل جافاسكربت لتجربة اختيار الموعد.</p></noscript>
+  </article>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const start = byId('show-times'), panel = byId('time-panel'), slot = byId('slot');
+  const resultPanel = byId('result-panel'), result = byId('result');
+  const nextDays = ['غدًا، الساعة ١٠:٠٠ صباحًا', 'غدًا، الساعة ١٢:٣٠ ظهرًا', 'بعد غد، الساعة ٣:٠٠ عصرًا'];
+  nextDays.forEach((label, i) => slot.add(new Option(label + ' بتوقيت القاهرة', String(i))));
+  start.addEventListener('click', () => {
+    start.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    start.hidden = true;
+    slot.focus();
+  });
+  byId('book-demo').addEventListener('click', () => {
+    const time = slot.selectedOptions[0].text;
+    panel.hidden = true;
+    resultPanel.hidden = false;
+    result.textContent = 'تم تأكيد الحجز التجريبي: ' + time + '. لم يُرسل طلب حجز حقيقي.';
+    result.focus();
+  });
+  byId('restart').addEventListener('click', () => {
+    resultPanel.hidden = true;
+    result.textContent = '';
+    slot.selectedIndex = 0;
+    start.hidden = false;
+    start.setAttribute('aria-expanded', 'false');
+    start.focus();
+  });
+})();
+</script>
+</body>
+</html>
