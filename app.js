@@ -561,7 +561,10 @@ $("providerApplicationForm")?.addEventListener("submit", async (event) => {
   form.reset();
   if ($("providerFilePreview")) $("providerFilePreview").hidden = true;
   syncProviderTypeFields();
-  feedback.innerHTML = 'تم استلام طلبك بنجاح مع صورة الترخيص. سيظل مخفيًا عن الجمهور حتى مراجعة البيانات والتحقق من الترخيص واعتماده. تابع الحالة من <a href="./status.html">صفحة حالة الطلب</a>.<br>لو عندك استفسار عاجل بخصوص الطلب، راسلنا على <a href="mailto:tabibibooking@gmail.com" dir="ltr">tabibibooking@gmail.com</a>.';
+  feedback.innerHTML = '<strong style="display:block;font-size:1.25rem;line-height:1.5;color:#0b3d2e;margin-bottom:.5rem">كمل طلبك في سطر واحد على <a href="mailto:tabibibooking@gmail.com" dir="ltr" style="overflow-wrap:anywhere">tabibibooking@gmail.com</a> واكتب اسم العيادة والتخصص.</strong>ابعت الاسم والتخصص بس، من غير رقم أو صورة الترخيص. دي الخطوة اللي بتوصل طلبك لفريق طبيبي عشان نتابعه.<br>تم استلام طلبك مع صورة الترخيص، وهيفضل مخفي عن الجمهور لحد المراجعة والاعتماد. حالة الطلب موجودة في <a href="./status.html">صفحة حالة الطلب</a>.';
+  feedback.tabIndex = -1;
+  feedback.focus({ preventScroll: true });
+  feedback.scrollIntoView({ block: "start", behavior: "instant" });
 });
 
 /* ------------------------------------------------------------------ *
