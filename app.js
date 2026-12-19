@@ -231,7 +231,19 @@ async function loadDoctors() {
     return !q || haystack.includes(q);
   });
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state"><strong>لا يوجد أطباء مدرجون حاليًا.</strong><p>لن نعرض بيانات تجريبية أو أسماء غير موثقة. سيظهر الأطباء بعد إدخال بياناتهم والتحقق من تراخيصهم وتفعيل ملفاتهم.</p></div>';
+    if (!q && !data?.length) {
+      list.innerHTML = `
+        <article class="doctor-card" aria-labelledby="directory-demo-title">
+          <div class="doctor-card-head"><div class="doctor-avatar" aria-hidden="true">✚</div><div>
+            <h3 id="directory-demo-title">جرّب خطوات الحجز</h3>
+            <p class="fee">نموذج تجريبي، مش بروفايل دكتور</p>
+          </div></div>
+          <p>لسه مفيش مواعيد حقيقية معروضة في الدليل. في النموذج تقدر تختار موعد وتجرّب التأكيد من غير تسجيل دخول أو إرسال طلب.</p>
+          <div class="slot-area"><a class="primary" style="display:block;text-align:center;text-decoration:none" href="./demo/booking/">افتح نموذج الحجز</a></div>
+        </article>`;
+    } else {
+      list.innerHTML = '<div class="empty-state"><strong>مفيش نتائج مطابقة للبحث.</strong></div>';
+    }
     return;
   }
   list.innerHTML = "";
