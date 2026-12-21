@@ -34,8 +34,8 @@ from loadtest.doctors d
 cross join generate_series(0,6) g(day)
 cross join generate_series(0,7) s(slot);
 
-insert into loadtest.bookings (slot_id, doctor_id, patient_user_id, patient_name, patient_phone, status, created_at)
-select s.id, s.doctor_id, gen_random_uuid(), 'مريض', '01000000000', 'confirmed', now() - interval '1 day'
+insert into loadtest.bookings (slot_id, doctor_id, patient_user_id, patient_name, status, created_at)
+select s.id, s.doctor_id, gen_random_uuid(), 'مريض', 'confirmed', now() - interval '1 day'
 from (select id, doctor_id from loadtest.slots order by random() limit 20000) s;
 
 create or replace function loadtest.timeit(p_sql text, p_runs int default 30) returns numeric
