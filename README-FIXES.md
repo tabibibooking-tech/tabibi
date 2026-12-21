@@ -51,7 +51,7 @@ English version below.
 ده الاختيار الوحيد من غير سيرفر. المفتاح ده سرك، ميتحطش في الكود.
 
 **٨) الفلوس — مش مطلوب دلوقتي**
-الموقع مبيعملش أي تحصيل، والصفحات بتقول كده. لما تحب تحصّل اشتراك ١٠٠ جنيه، محتاج حساب دفع بإسمك (Paymob أو Fawry أو InstaPay) — قرار منفصل ومش شرط للإطلاق.
+الموقع مبيعملش أي تحصيل، والصفحات بتقول كده. لما تحب تحصّل اشتراك ٧٥٠ جنيه، محتاج حساب دفع بإسمك (Paymob أو Fawry أو InstaPay) — قرار منفصل ومش شرط للإطلاق.
 
 ---
 
@@ -97,7 +97,7 @@ Your production database already contains part of the licensing setup (seen thro
 5. **Publish** by merging this branch into main after your approval, then verify on the live site.
 6. **Confirmation email** is a Supabase setting that is not changed without your decision. Without custom SMTP, Supabase sends only to your organization's team members and at most 2 emails per hour, so outside doctors would not get the link. Check Authentication > Emails > SMTP Settings and test with an outside address before contacting anyone. Turning confirmation off is a separate security choice, not a default.
 7. **Optional: email alerts** via Resend + a Supabase Database Webhook on `provider_applications` INSERT (exact steps in the Arabic section, step 7). This is the only no-server option and needs your own API key.
-8. **Payments: nothing to do now.** No online collection exists and the pages say so. Charging the 100 EGP subscription later needs a payment account in your name.
+8. **Payments: nothing to do now.** No online collection exists and the pages say so. Charging the 750 EGP subscription later needs a payment account in your name.
 
 ## What I could not do
 

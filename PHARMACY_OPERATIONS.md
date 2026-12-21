@@ -56,4 +56,4 @@ Never place administrator credentials, service-role keys, or approval SQL in the
 
 ## Subscription status
 
-The planned commercial terms are three free months followed by EGP 100/month per pharmacy. This is not currently enforced in the database or website. Do not claim that billing, automatic renewal, or payment collection is live.
+The planned commercial terms are three free months followed by EGP 750/month per pharmacy. This is not currently enforced in the database or website. Do not claim that billing, automatic renewal, or payment collection is live.

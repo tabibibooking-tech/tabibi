@@ -50,7 +50,7 @@ The implementation is designed to start on Supabase's free tier, subject to curr
 - There is no in-platform medicine request, inventory, pharmacy response dashboard, online payment, or pharmacy order workflow. The old `pharmacy_products` and `medication_requests` tables are unused and intentionally retained for now; do not populate them.
 - Pharmacy approval is a manual trusted-admin action after checking the pharmacy's identity and applicable licence. See [PHARMACY_OPERATIONS.md](./PHARMACY_OPERATIONS.md).
 - The medicine name is not matched against stock. The website does not guarantee availability or price; the user must call the pharmacy. Prescription medicines remain subject to applicable Egyptian rules and pharmacist review.
-- Pharmacy subscriptions are a planned business model only: first three months free, then EGP 100/month. No billing or automatic collection is implemented.
+- Pharmacy subscriptions are a planned business model only: first three months free, then EGP 750/month. No billing or automatic collection is implemented.
 
 ## Static-site deployment with GitHub Pages
 
