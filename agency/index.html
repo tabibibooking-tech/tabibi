@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ميدان — تسويق ومحتوى</title>
+<meta name="description" content="وكالة تسويق ومحتوى من القاهرة: إدارة صفحات، محتوى، إعلانات، تصميم، مواقع وسيو للعيادات والمطاعم والجيم والمكاتب.">
+<style>
+  :root{
+    --ink:#101828; --grey:#5b6472; --line:#e4e8ef; --bg:#f7f8fb; --card:#fff;
+    --accent:#0f6b4f; --accent-soft:#e7f3ee; --navy:#0a1733;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;line-height:1.75}
+  a{color:inherit}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .mark{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;font-size:15px}
+  .lang{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;
+    padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .hero{padding:54px 0 46px}
+  .hero h1{font-size:34px;line-height:1.35;margin:0 0 14px;font-weight:800}
+  .hero p{margin:0 0 22px;color:#4a5568;font-size:17px;max-width:640px}
+  .cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:13px 22px;
+    border-radius:10px;font-weight:700;font-size:15px}
+  .cta.ghost{background:#fff;color:#0f6b4f;border:1px solid #0f6b4f;margin-inline-start:10px}
+  section{padding:52px 0}
+  h2{font-size:25px;margin:0 0 8px;font-weight:800}
+  .lead{color:var(--grey);margin:0 0 28px;max-width:680px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.g3,.g2{grid-template-columns:1fr}.hero h1{font-size:27px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--grey);font-size:14.5px}
+  .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;
+    background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;margin-bottom:10px}
+  .works .card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .thumb{height:96px;background:linear-gradient(135deg,#0a1733,#123f6b);display:grid;place-items:center;
+    color:#9fb4d6;font-size:12px;letter-spacing:.6px}
+  .work-body{padding:14px 16px}
+  .work-body h3{font-size:15px;margin:0 0 2px}
+  .work-body span{color:var(--grey);font-size:13px}
+  .work-body a{display:inline-block;margin-top:8px;font-size:13px;color:var(--accent);text-decoration:none;font-weight:700}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;
+    padding:2px 9px;font-size:11.5px;font-weight:700;margin-bottom:8px}
+  .price{font-size:22px;font-weight:800;margin:10px 0 2px}
+  .price small{font-size:13px;color:var(--grey);font-weight:600}
+  .ul{margin:12px 0 0;padding-inline-start:18px;color:var(--grey);font-size:14px}
+  .ul li{margin-bottom:6px}
+  .note{background:#fff8e6;border:1px solid #e8d18a;border-radius:12px;padding:14px 16px;font-size:14px;color:#5f4a08}
+  footer{background:var(--navy);color:#aebbd2;padding:26px 0;font-size:13px}
+  .hidden{display:none}
+  .switch{display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark">M</span><span data-lang="ar">ميدان — تسويق ومحتوى</span><span data-lang="en" class="hidden">Midan — Marketing &amp; Content</span></div>
+    <div class="switch">
+      <button class="lang" id="btn-ar">العربية</button>
+      <button class="lang" id="btn-en">English</button>
+    </div>
+  </div>
+</header>
+
+<!-- ARABIC -->
+<div id="ar" dir="rtl">
+  <div class="wrap hero">
+    <h1>بنعمل صفحات ومحتوى وإعلانات، ونشغّلها لك كل شهر.</h1>
+    <p>وكالة صغيرة من القاهرة. بنشتغل مع عيادات، مطاعم، جيم، مكاتب وشركات صغيرة في مصر والخليج. بنقول اللي بنعمله بالظبط، ومفيش وعود بأرقام.</p>
+    <a class="cta" href="mailto:tabibibooking@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%B9%D8%B1%D8%B6">راسلنا</a>
+    <a class="cta ghost" href="pricing.html">الأسعار والباقات</a>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>الخدمات</h2>
+      <p class="lead">ستة أشياء بنعملها. تقدر تاخد واحدة منهم أو الباقة كلها.</p>
+      <div class="grid g3">
+        <div class="card"><span class="num">١</span><h3>إدارة الصفحات</h3><p>نكتب، ننشر، ونرد على رسايل العملاء على صفحتك.</p></div>
+        <div class="card"><span class="num">٢</span><h3>المحتوى</h3><p>بوستات وستوريز وفيديو قصير، ونصوص إعلانية مكتوبة لنشاطك.</p></div>
+        <div class="card"><span class="num">٣</span><h3>الإعلانات</h3><p>إدارة حملات على فيسبوك وإنستجرام، بميزانية تحددها أنت.</p></div>
+        <div class="card"><span class="num">٤</span><h3>التصميم</h3><p>هوية مبسطة، تصاميم بوستات، بانرات، ومواد للمطبوعات.</p></div>
+        <div class="card"><span class="num">٥</span><h3>المواقع</h3><p>صفحة هبوط أو موقع كامل، سريع وبيشتغل على الموبايل.</p></div>
+        <div class="card"><span class="num">٦</span><h3>السيو</h3><p>تحسين أساسي ونظيف للظهور في البحث، من غير حيل.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap works">
+      <h2>نماذج بنيناها</h2>
+      <p class="lead">دي صفحات تجريبية عملناها بأنفسنا لنشاطات حقيقية، باسمها وبياناتها المنشورة على موقعها. كل واحدة مكتوب عليها إنها نسخة تجريبية، ومش الصفحة الرسمية لأي جهة.</p>
+      <div class="grid g3" id="works-ar"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>طريقة الشغل</h2>
+      <p class="lead">أربع خطوات، وبتعرف في كل خطوة إحنا فين.</p>
+      <div class="grid g2">
+        <div class="card"><span class="num">١</span><h3>نفهم النشاط</h3><p>نشوف موقعك وصفحتك، ونعرف الخدمات والأسعار وساعات العمل.</p></div>
+        <div class="card"><span class="num">٢</span><h3>نبني نموذج</h3><p>نعملك صفحة تجريبية أو عيّنة محتوى قبل أي اتفاق.</p></div>
+        <div class="card"><span class="num">٣</span><h3>توافق</h3><p>تشوف النموذج، تقول رأيك، ونعدّل. بعدها بنتفق على الباقة.</p></div>
+        <div class="card"><span class="num">٤</span><h3>ننشر ونتابع</h3><p>بننشر حسب الجدول، وبنبعت تقرير شهري باللي اتعمل.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-top:1px solid var(--line)">
+    <div class="wrap">
+      <h2>الباقات</h2>
+      <p class="lead">سعر شهري واضح. التفاصيل الكاملة والإضافات في صفحة الأسعار.</p>
+      <div class="grid g2">
+        <div class="card">
+          <span class="tag">الباقة الأولى</span>
+          <h3>١٢ بوست + إدارة صفحة</h3>
+          <div class="price">٤٠٠٠ ج.م <small>/ شهر — مصر</small></div>
+          <div class="price" style="font-size:16px;margin-top:4px">١٢٠٠ د.إ / ر.س <small>— الخليج</small></div>
+          <ul class="ul">
+            <li>١٢ بوست في الشهر بتصميم وكلام جاهز للنشر</li>
+            <li>منصة واحدة (فيسبوك أو إنستجرام)</li>
+            <li>إدارة الصفحة والرد على الرسايل</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag">الباقة التانية</span>
+          <h3>٢٠ بوست + ستوريز + تقرير</h3>
+          <div class="price">٧٠٠٠ ج.م <small>/ شهر — مصر</small></div>
+          <div class="price" style="font-size:16px;margin-top:4px">٢٠٠٠ د.إ / ر.س <small>— الخليج</small></div>
+          <ul class="ul">
+            <li>٢٠ بوست + ستوريز</li>
+            <li>منصتين</li>
+            <li>إدارة الصفحة والرد على الرسايل</li>
+            <li>تقرير شهري بكل اللي اتعمل</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:18px">سعر الإطلاق: أول ٣ عملاء بياخدوا الشهر الأول بـ ٢٥٠٠ ج.م (الباقة الأولى) أو ٤٥٠٠ ج.م (الباقة التانية) — وفي الخليج ٩٠٠ و١٥٠٠. السعر ده للشهر الأول بس، وبعدها السعر العادي.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>تواصل</h2>
+      <p class="lead">طريقة واحدة للتواصل: إيميل. بنرد في نفس يوم العمل.</p>
+      <div class="card">
+        <h3>tabibibooking@gmail.com</h3>
+        <p>اكتبلنا اسم النشاط، المدينة، وإيه اللي محتاجه. لو عندك موقع أو صفحة، ابعتهلنا مع الرسالة.</p>
+        <p style="margin-top:12px"><a class="cta" href="mailto:tabibibooking@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%B9%D8%B1%D8%B6">ابعت إيميل</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="wrap">ميدان — تسويق ومحتوى، القاهرة، مصر. مفيش أرقام نتائج أو شهادات عملاء على الصفحة دي، ومفيش وعود بمراكز بحث أو أعداد متابعين.</div></footer>
+</div>
+
+<!-- ENGLISH -->
+<div id="en" class="hidden" dir="ltr">
+  <div class="wrap hero">
+    <h1>We build pages, content and ads, and we run them every month.</h1>
+    <p>A small agency in Cairo. We work with clinics, restaurants, gyms, offices and small companies in Egypt and the Gulf. We say exactly what we do, and we promise no numbers.</p>
+    <a class="cta" href="mailto:tabibibooking@gmail.com?subject=Quote%20request">Email us</a>
+    <a class="cta ghost" href="pricing.html">Pricing</a>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Services</h2>
+      <p class="lead">Six things we do. Take one, or take the package.</p>
+      <div class="grid g3">
+        <div class="card"><span class="num">1</span><h3>Page management</h3><p>We write, publish and answer customer messages on your page.</p></div>
+        <div class="card"><span class="num">2</span><h3>Content</h3><p>Posts, stories, short video, and ad copy written for your business.</p></div>
+        <div class="card"><span class="num">3</span><h3>Ads</h3><p>Facebook and Instagram campaigns, on a budget you set.</p></div>
+        <div class="card"><span class="num">4</span><h3>Design</h3><p>Simple identity, post designs, banners and print material.</p></div>
+        <div class="card"><span class="num">5</span><h3>Websites</h3><p>A landing page or a full site, fast and working on mobile.</p></div>
+        <div class="card"><span class="num">6</span><h3>SEO</h3><p>Basic, clean search visibility work. No tricks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap works">
+      <h2>Samples we built</h2>
+      <p class="lead">These are demo pages we built ourselves for real businesses, using the name and the details published on their own site. Each one is marked as a demo and is not the official page of any business.</p>
+      <div class="grid g3" id="works-en"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How we work</h2>
+      <p class="lead">Four steps, and you know where we are at each one.</p>
+      <div class="grid g2">
+        <div class="card"><span class="num">1</span><h3>We look at the business</h3><p>Your site and page, your services, prices and opening hours.</p></div>
+        <div class="card"><span class="num">2</span><h3>We build a sample</h3><p>A demo page or a content sample, before any agreement.</p></div>
+        <div class="card"><span class="num">3</span><h3>You approve</h3><p>You look, you comment, we adjust. Then we agree the package.</p></div>
+        <div class="card"><span class="num">4</span><h3>We publish and report</h3><p>We post on schedule and send a monthly report of what was done.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-top:1px solid var(--line)">
+    <div class="wrap">
+      <h2>Packages</h2>
+      <p class="lead">A clear monthly price. Full scope and add-ons on the pricing page.</p>
+      <div class="grid g2">
+        <div class="card">
+          <span class="tag">Package one</span>
+          <h3>12 posts + page management</h3>
+          <div class="price">4,000 EGP <small>/ month — Egypt</small></div>
+          <div class="price" style="font-size:16px;margin-top:4px">AED / SAR 1,200 <small>— Gulf</small></div>
+          <ul class="ul">
+            <li>12 designed, written posts a month</li>
+            <li>One platform (Facebook or Instagram)</li>
+            <li>Page management and replies to messages</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag">Package two</span>
+          <h3>20 posts + stories + report</h3>
+          <div class="price">7,000 EGP <small>/ month — Egypt</small></div>
+          <div class="price" style="font-size:16px;margin-top:4px">AED / SAR 2,000 <small>— Gulf</small></div>
+          <ul class="ul">
+            <li>20 posts plus stories</li>
+            <li>Two platforms</li>
+            <li>Page management and replies to messages</li>
+            <li>A monthly report of everything done</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:18px">Launch price: the first three clients get the first month at 2,500 EGP (package one) or 4,500 EGP (package two) — in the Gulf, 900 and 1,500. First month only, then the standard rate.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Contact</h2>
+      <p class="lead">One way to reach us: email. We reply the same working day.</p>
+      <div class="card">
+        <h3>tabibibooking@gmail.com</h3>
+        <p>Tell us the business name, the city, and what you need. If you have a site or a page, send it with the message.</p>
+        <p style="margin-top:12px"><a class="cta" href="mailto:tabibibooking@gmail.com?subject=Quote%20request">Send an email</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="wrap">Midan — marketing and content, Cairo, Egypt. No performance figures or client testimonials on this page, and no promises about rankings or follower counts.</div></footer>
+</div>
+
+<script>
+var works = [
+  {ar:"عيادة أسنان — أبوظبي", en:"Dental clinic — Abu Dhabi", u:"https://tabibibooking-tech.github.io/tabibi/demo/palermo/"},
+  {ar:"عيادة أسنان — دبي", en:"Dental clinic — Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/sahara/"},
+  {ar:"عيادة أسنان — الجيزة", en:"Dental clinic — Giza", u:"https://tabibibooking-tech.github.io/tabibi/demo/asnan/"},
+  {ar:"مركز أسنان — القاهرة", en:"Dental centre — Cairo", u:"https://tabibibooking-tech.github.io/tabibi/demo/drnour/"},
+  {ar:"عيادة تجميل — دبي", en:"Aesthetics clinic — Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/evolution/"},
+  {ar:"عيادات متعددة — القاهرة الجديدة", en:"Multi-specialty clinics — New Cairo", u:"https://tabibibooking-tech.github.io/tabibi/demo/clinics101/"},
+  {ar:"معمل تحاليل — مدينة نصر", en:"Lab — Nasr City", u:"https://tabibibooking-tech.github.io/tabibi/demo/metra/"},
+  {ar:"معمل تحاليل — المهندسين", en:"Lab — Mohandessin", u:"https://tabibibooking-tech.github.io/tabibi/demo/cairolab/"},
+  {ar:"مركز أسنان — مصر الجديدة", en:"Dental centre — Heliopolis", u:"https://tabibibooking-tech.github.io/tabibi/demo/perfectsmile/"},
+  {ar:"عيادة أسنان — القاهرة الجديدة", en:"Dental clinic — New Cairo", u:"https://tabibibooking-tech.github.io/tabibi/demo/cairosmile/"},
+  {ar:"عيادة أسنان — دبي JLT", en:"Dental clinic — Dubai JLT", u:"https://tabibibooking-tech.github.io/tabibi/demo/heydental/"},
+  {ar:"عيادة أسنان — بر دبي", en:"Dental clinic — Bur Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/facesandbraces/"},
+  {ar:"عيادة أسنان — دبي", en:"Dental clinic — Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/noa/"},
+  {ar:"عيادة تجميل — دبي", en:"Aesthetics clinic — Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/whiteclinic/"},
+  {ar:"عيادة أسنان — دبي", en:"Dental clinic — Dubai", u:"https://tabibibooking-tech.github.io/tabibi/demo/asclinic/"},
+  {ar:"عيادة أسنان — القاهرة والجيزة", en:"Dental clinic — Cairo and Giza", u:"https://tabibibooking-tech.github.io/tabibi/demo/dental360/"}
+];
+function render(el, lang){
+  var box = document.getElementById(el);
+  box.innerHTML = works.map(function(w){
+    var label = lang === 'ar' ? w.ar : w.en;
+    var tag = lang === 'ar' ? 'نموذج' : 'Demo';
+    var link = lang === 'ar' ? 'افتح النموذج' : 'Open the demo';
+    return '<div class="card"><div class="thumb">DEMO</div><div class="work-body"><span class="tag">'+tag+'</span>'+
+           '<h3>'+label+'</h3><span>'+(lang==='ar'?'صفحة حجز تجريبية':'Demo booking page')+'</span>'+
+           '<br><a href="'+w.u+'" target="_blank" rel="noopener">'+link+'</a></div></div>';
+  }).join('');
+}
+render('works-ar','ar'); render('works-en','en');
+function setLang(l){
+  var ar=document.getElementById('ar'), en=document.getElementById('en');
+  if(l==='ar'){ar.classList.remove('hidden');en.classList.add('hidden');document.documentElement.lang='ar';document.documentElement.dir='rtl';}
+  else{en.classList.remove('hidden');ar.classList.add('hidden');document.documentElement.lang='en';document.documentElement.dir='ltr';}
+  document.querySelectorAll('[data-lang]').forEach(function(n){
+    n.classList.toggle('hidden', n.getAttribute('data-lang')!==l);
+  });
+}
+if(new URLSearchParams(location.search).get('lang')==='en'){setLang('en');}
+document.getElementById('btn-ar').onclick=function(){setLang('ar')};
+document.getElementById('btn-en').onclick=function(){setLang('en')};
+</script>
+</body>
+</html>
