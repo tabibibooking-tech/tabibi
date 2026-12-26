@@ -36,6 +36,13 @@
   .hint{margin:9px 0 0;font-size:12.5px;color:var(--warnink);background:var(--warnbg);border:1px solid var(--warnln);border-radius:8px;padding:9px 11px}
   .foot{border-top:1px solid var(--line);margin-top:18px;padding:16px 0 40px;color:var(--grey);font-size:13px}
   .foot p{margin:0 0 6px}
+  .branch{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:14.5px}
+  .branch:last-child{margin-bottom:0}
+  .branch strong{display:block;margin:0 0 4px;color:var(--navy);font-size:15.5px}
+  .bline{color:var(--grey);margin:2px 0}
+  .logo{height:46px;width:auto;display:block;margin:0 0 10px;background:#fff;border-radius:8px;padding:4px}
+  .hero{margin:0 0 14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .hero img{display:block;width:100%;height:auto;max-height:320px;object-fit:cover}
   @media (max-width:520px){.row{grid-template-columns:1fr}dl{grid-template-columns:1fr}dt{margin-bottom:-6px}}
 </style>
 </head>
@@ -49,6 +56,7 @@
 </div></header>
 
 <main class="wrap">
+  
   <div class="card">
     <a class="wa" href="https://wa.me/201017071453">احجز على واتساب<small>اضغط لتفتح محادثة مع استقبال العيادة</small></a>
     <p class="hint">زر الواتساب يفتح محادثة مع الرقم اللي العيادة ناشراه على موقعها. النموذج اللي تحت معطّل في النسخة التجريبية.</p>
@@ -61,10 +69,8 @@
     </dl>
   </div>
 
-  <div class="card">
-    <h2>الأقسام والخدمات</h2>
-    <ul class="sv"><li>فحص شامل</li><li>تأهيل الفم الكامل</li><li>طب أسنان لكل أفراد الأسرة</li></ul>
-  </div>
+  
+  <div class="card"><h2>الأقسام والخدمات</h2><ul class="sv"><li>فحص شامل</li><li>تأهيل الفم الكامل</li><li>طب أسنان لكل أفراد الأسرة</li></ul></div>
 
   <div class="card">
     <h2>طلب موعد</h2>
@@ -73,6 +79,7 @@
       <div class="field"><label for="p">رقم الموبايل</label><input id="p" type="tel" placeholder="01x xxxx xxxx" dir="ltr" autocomplete="tel"></div>
       <div class="field"><label for="s">عايز إيه</label><select id="s"><option>كشف أول مرة</option><option>متابعة</option><option>سؤال قبل الحجز</option></select></div>
     </div>
+    
     <div class="field"><label for="m">ملاحظة (اختياري)</label><textarea id="m" placeholder="أي حاجة عايز تعرفها قبل الموعد"></textarea></div>
     <button type="button" disabled>ابعت الطلب</button>
     <p class="hint">تجريبي: النموذج مش بيبعت حاجة في النسخة دي. في النسخة الحقيقية الطلب بيوصل لواتساب العيادة، والمريض بيوصله رد إن الطلب وصل.</p>

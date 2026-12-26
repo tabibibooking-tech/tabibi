@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>معامل الثقة للتحاليل الطبية، ٧ فروع — نسخة تجريبية</title>
+<title>معامل الثقة للتحاليل الطبية — نسخة تجريبية</title>
 <style>
   :root{--navy:#0a1733;--ink:#1d2433;--grey:#5c6478;--line:#e2e5ee;--accent:#1f7a5a;--bg:#f6f7fa;--warnbg:#fff6e0;--warnln:#e8c979;--warnink:#6b4e08}
   *{box-sizing:border-box}
@@ -36,6 +36,13 @@
   .hint{margin:9px 0 0;font-size:12.5px;color:var(--warnink);background:var(--warnbg);border:1px solid var(--warnln);border-radius:8px;padding:9px 11px}
   .foot{border-top:1px solid var(--line);margin-top:18px;padding:16px 0 40px;color:var(--grey);font-size:13px}
   .foot p{margin:0 0 6px}
+  .branch{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:14.5px}
+  .branch:last-child{margin-bottom:0}
+  .branch strong{display:block;margin:0 0 4px;color:var(--navy);font-size:15.5px}
+  .bline{color:var(--grey);margin:2px 0}
+  .logo{height:46px;width:auto;display:block;margin:0 0 10px;background:#fff;border-radius:8px;padding:4px}
+  .hero{margin:0 0 14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .hero img{display:block;width:100%;height:auto;max-height:320px;object-fit:cover}
   @media (max-width:520px){.row{grid-template-columns:1fr}dl{grid-template-columns:1fr}dt{margin-bottom:-6px}}
 </style>
 </head>
@@ -43,12 +50,13 @@
 <div class="demo">نسخة تجريبية أعدّها طبيبي بوكينج لـمعامل الثقة للتحاليل الطبية. هذه ليست الصفحة الرسمية لـمعامل الثقة للتحاليل الطبية.</div>
 
 <header><div class="wrap">
-  <p class="brand">THEQA LABS</p>
+  <img class="logo" src="img/logo.jpg" alt=""><p class="brand">THEQA LABS</p>
   <h1>معامل الثقة للتحاليل الطبية</h1>
-  <p class="tag">الإسكندرية، ٧ فروع · حجز موعد</p>
+  <p class="tag">الإسكندرية · حجز موعد</p>
 </div></header>
 
 <main class="wrap">
+  <div class="hero"><img src="img/photo.jpg" alt=""></div>
   <div class="card">
     <a class="wa" href="tel:15087">اتصل بالعيادة<small>اضغط لتبدأ مكالمة مع الاستقبال</small></a>
     <p class="hint">زر الاتصال بيفتح مكالمة على الرقم اللي العيادة ناشراه على موقعها. النموذج اللي تحت معطّل في النسخة التجريبية.</p>
@@ -57,14 +65,12 @@
   <div class="card">
     <h2>معلومات العيادة</h2>
     <dl>
-      <dt>العنوان</dt><dd>٥ شارع عبد السلام عارف، الإسكندرية</dd><dt>الهاتف</dt><dd><a href="tel:15087"><span class="ltr">15087</span></a></dd><dt>البريد</dt><dd><a href="mailto:info@theqa-labs.com"><span class="ltr">info@theqa-labs.com</span></a></dd><dt>ساعات العمل</dt><dd>٨ صباحًا – ١٠ مساءً، كل يوم</dd>
+      <dt>العنوان</dt><dd>٥ شارع عبد السلام عارف، الإسكندرية</dd><dt>الهاتف</dt><dd><a href="tel:15087"><span class="ltr">15087</span></a></dd><dt>البريد</dt><dd><a href="mailto:info@theqa-labs.com"><span class="ltr">info@theqa-labs.com</span></a></dd><dt>ساعات العمل</dt><dd>٨ صباحًا – ١٠ مساءً، كل يوم</dd><dt>الفروع</dt><dd>٧ فروع في الإسكندرية</dd>
     </dl>
   </div>
 
-  <div class="card">
-    <h2>الأقسام والخدمات</h2>
-    <ul class="sv"><li>تحاليل طبية</li><li>زيارة منزلية</li><li>باكدجات فحص</li><li>٧ فروع في الإسكندرية</li></ul>
-  </div>
+  
+  <div class="card"><h2>الأقسام والخدمات</h2><ul class="sv"><li>تحاليل طبية</li><li>زيارة منزلية</li><li>باكدجات فحص</li></ul></div>
 
   <div class="card">
     <h2>طلب موعد</h2>
@@ -73,6 +79,7 @@
       <div class="field"><label for="p">رقم الموبايل</label><input id="p" type="tel" placeholder="01x xxxx xxxx" dir="ltr" autocomplete="tel"></div>
       <div class="field"><label for="s">عايز إيه</label><select id="s"><option>كشف أول مرة</option><option>متابعة</option><option>سؤال قبل الحجز</option></select></div>
     </div>
+    
     <div class="field"><label for="m">ملاحظة (اختياري)</label><textarea id="m" placeholder="أي حاجة عايز تعرفها قبل الموعد"></textarea></div>
     <button type="button" disabled>ابعت الطلب</button>
     <p class="hint">تجريبي: النموذج مش بيبعت حاجة في النسخة دي. في النسخة الحقيقية الطلب بيوصل لواتساب العيادة، والمريض بيوصله رد إن الطلب وصل.</p>
