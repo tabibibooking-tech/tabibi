@@ -40,8 +40,9 @@
   .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;
     background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;margin-bottom:10px}
   .works .card{padding:0;overflow:hidden;display:flex;flex-direction:column}
-  .thumb{height:96px;background:linear-gradient(135deg,#0a1733,#123f6b);display:grid;place-items:center;
+  .thumb{height:190px;background:#0a1733;display:grid;place-items:center;overflow:hidden;
     color:#9fb4d6;font-size:12px;letter-spacing:.6px}
+  .thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
   .work-body{padding:14px 16px}
   .work-body h3{font-size:15px;margin:0 0 2px}
   .work-body span{color:var(--grey);font-size:13px}
@@ -281,7 +282,8 @@ function render(el, lang){
     var label = lang === 'ar' ? w.ar : w.en;
     var tag = lang === 'ar' ? 'نموذج' : 'Demo';
     var link = lang === 'ar' ? 'افتح النموذج' : 'Open the demo';
-    return '<div class="card"><div class="thumb">DEMO</div><div class="work-body"><span class="tag">'+tag+'</span>'+
+    var slug = w.u.replace(/\/$/,'').split('/').pop();
+    return '<div class="card"><div class="thumb"><img src="shots/'+slug+'.jpg" alt="" loading="lazy"></div><div class="work-body">'+
            '<h3>'+label+'</h3><span>'+(lang==='ar'?'صفحة حجز تجريبية':'Demo booking page')+'</span>'+
            '<br><a href="'+w.u+'" target="_blank" rel="noopener">'+link+'</a></div></div>';
   }).join('');
